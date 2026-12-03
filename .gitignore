@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Secrets
+.env
+
+# Runtime artifacts
+KB/
+*.log
+run_state.json
+
+# IDE
+.vscode/
+.idea/
+*.swp
+.DS_Store

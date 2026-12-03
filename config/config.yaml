@@ -1,0 +1,78 @@
+# ── Project Identity ──
+project_name: "DemoFeature_BRD_Agent"
+
+# ── Hierarchy ──
+epic_name: "DemoEpic"
+feature_name: "FirstFeature"
+release_id: "DEMO_2026_11_25"
+
+# ── Paths ──
+repo_path: ""                                     # Greenfield demo — no repo
+kb_root_path: "./KB"
+
+# ── LLM Configuration ──
+llm_provider: "openai"
+llm_model: "gpt-4o"
+llm_proxy_url: "http://127.0.0.1:3100/v1"       # Only used when llm_provider is "vscode_copilot"
+
+# ── Interface Mode ──
+ui_mode: "streamlit"
+
+# ── HITL Mode ──
+hitl_mode: "wait_for_input"                       # Interactive for live demo; set "auto_approve" for canned recordings
+
+# ── Clarification Mode ──
+clarification_mode: "interactive"
+
+# ── Code Generation Mode ──
+code_gen_mode: "full"                             # Unused in this build (no Code Agent); config requires the field
+
+# ── Git Configuration ──
+git_enabled: false
+git_remote_url: ""
+git_default_branch: "main"
+git_branch_prefix: "feature"
+
+# ── Testing ──
+test_framework: "none"                            # No Sanity Agent in this build
+test_directory: "tests"
+
+# ── Artifact Naming ──
+artifact_prefix: "Demo_FirstFeature"
+
+# ── Context Graph Milestones ──
+context_graph_milestones:
+  - "context"
+
+# ── Phase ──
+phase: "local"
+
+# ── Phase 2 Placeholders ──
+apex_mcp_url: ""
+apex_epic_template_id: ""
+apex_story_template_id: ""
+apex_defect_template_id: ""
+confluence_url: ""
+
+# ── Logging ──
+log_level: "info"
+
+# ── RAG Configuration ──
+# Retrieval-Augmented Generation for BRD + Context agents.
+# Source material is ingested from `source_dir` once at `python main.py init`.
+rag:
+  enabled: true
+  source_dir: "./SDLC_Folder"
+  index_path: "./KB/_rag/chroma"
+  collection_name: "sdlc_kb"
+  embedding_provider: "openai"           # openai | sentence_transformers
+  embedding_model: "text-embedding-3-small"
+  top_k: 5
+  chunk_size: 1200
+  chunk_overlap: 200
+
+# ── BRD Export Formats ──
+# `md` is always produced during generation (needed for versioning + HITL review).
+# `docx` and `pdf` are produced only at sign-off, from the signed markdown.
+brd_export:
+  formats: ["md", "docx", "pdf"]

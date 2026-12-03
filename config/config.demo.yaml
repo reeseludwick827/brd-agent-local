@@ -1,0 +1,44 @@
+project_name: DemoFeature_BRD_Agent
+epic_name: CustomerExperience
+feature_name: LoyaltyPlus
+release_id: R2027_Q2
+repo_path: ''
+kb_root_path: ./KB
+llm_provider: openai
+llm_model: gpt-4o
+llm_proxy_url: http://127.0.0.1:3100/v1
+ui_mode: cli
+hitl_mode: wait_for_input
+clarification_mode: interactive
+code_gen_mode: full
+git_enabled: false
+git_remote_url: ''
+git_default_branch: main
+git_branch_prefix: feature
+test_framework: none
+test_directory: tests
+artifact_prefix: LoyaltyPlus
+context_graph_milestones:
+- context
+phase: local
+apex_mcp_url: ''
+apex_epic_template_id: ''
+apex_story_template_id: ''
+apex_defect_template_id: ''
+confluence_url: ''
+log_level: info
+rag:
+  enabled: true
+  source_dir: ./SDLC_Folder
+  index_path: ./KB/_rag/chroma
+  collection_name: sdlc_kb
+  embedding_provider: openai
+  embedding_model: text-embedding-3-small
+  top_k: 5
+  chunk_size: 1200
+  chunk_overlap: 200
+brd_export:
+  formats:
+  - md
+  - docx
+  - pdf

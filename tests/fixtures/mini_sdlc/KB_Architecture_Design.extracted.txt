@@ -1,0 +1,4 @@
+Knowledge Base Architecture
+
+The KB stores artifacts in a nested epic/feature/stage structure. Each BRD is
+versioned in the BRD subfolder. A knowledge graph JSON indexes all nodes.

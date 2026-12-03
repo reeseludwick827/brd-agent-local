@@ -1,0 +1,393 @@
+=== PPTX: Agent_Harness_PoV_Proposed_Solution.pptx ===
+Slides: 16
+
+
+----- Slide 1 -----
+AGENT HARNESS
+Enterprise SDLC Agentic Suite
+A governed, context-aware agent platform that turns fragmented SDLC knowledge into evidence-backed requirements, plans, code, tests and release artifacts.
+CORE THESIS
+Automate the work, not the accountability.
+Bounded swarms + agent councils + deterministic evidence + human decision gates
+Agent Harness | Proposed Solution PoV
+1
+
+----- Slide 2 -----
+The agent harness: the whole system at work
+Give it a goal. It plans, brings in only the agents it needs, checks every result and asks a person only where it matters.
+[IMAGE embedded: Image 0]
+
+----- Slide 3 -----
+The agent harness for the SDLC factory
+The same agents, organized three ways. The harness picks the mode for each task, and the colors show which SDLC phase each agent belongs to.
+[IMAGE embedded: Image 0]
+Swarm
+Many copies of one agent split a big job and run at the same time.
+Best for: scanning every legacy module, generating code per module, running test suites.
+[IMAGE embedded: Image 1]
+Council
+Agents with different expertise review the same work, debate it and return one verdict.
+Best for: challenging the BRD, design reviews, release go or no-go.
+[IMAGE embedded: Image 2]
+Role-based
+A router sends each task to the agent whose role fits it best.
+Best for: everyday flow across all seven phases, with Critic and Verifier gates.
+Colored by SDLC phase
+Discover
+Requirements
+Design
+Build
+Test
+Deploy
+Operate
+
+----- Slide 4 -----
+Anatomy of the Context-Generation Agents
+freshness_scoring
+A1
+scope_framing
+A1
+vocabulary_extraction
+A1
+ambiguity_detection
+A1 A4
+test_assertion_reading
+A2
+journey_modelling
+A2
+code_logic_reading
+A3
+config_analysis
+A3
+rule_normalisation
+A3
+regulatory_awareness
+A3 A7
+coverage_analysis
+A4
+conflict_adjudication
+A5
+confidence_reasoning
+A5
+criterion_derivation
+A6
+dependency_mapping
+A7
+narrative_framing
+A8
+Shared skills: ambiguity_detection (A1, A4); regulatory_awareness (A3, A7).
+RUN ORDER  ·  FACTS FIRST, THEN A FIXED SEQUENCE
+PREPARE
+Repos and docs
+Fact core
+SCOPE
+A1 Discovery
+EXTRACT
+G3 evidence gate
+A2 Journeys
+A3 Rules
++
+SYNTHESIZE
+Knowledge lock
+A4 Gaps
+A5 Synthesis
+→
+DERIVE
+Read-only
+A6 Criteria
+A7 Risk
++
+REPORT
+Word document
+A8 Reports
+SYNC
+Pending
+A9 KB Sync
+A2 + A3 and A6 + A7 run in parallel.
+SKILLS  ·  16 ACROSS NINE AGENTS
+TOOLS  ·  DETERMINISTIC, RUN FIRST
+Repository scanner
+AST / code parser
+Pattern scanner
+Test-suite miner
+Document & table parser
+Vector / knowledge store
+[NOTES] Run order: The seeded-hallucination test is written before A2 runs. If it fails, the central promise is broken and the build stops at Gate 6.
+
+----- Slide 5 -----
+High level Project Plan
+[IMAGE embedded: Picture 5]
+
+----- Slide 6 -----
+Appendix
+
+----- Slide 7 -----
+Key solution tenets
+Design principles that differentiate an enterprise agentic suite from a collection of prompts.
+1
+Context before generation
+Create a governed evidence base from repositories, requirements, APIs, tests, defects and operational signals.
+2
+Orchestrated specialization
+A control plane routes work to purpose-built agents and preserves workflow state, budgets and retries.
+3
+Bounded swarm execution
+Parallel agents accelerate discovery, decomposition, review and testing within explicit task and tool limits.
+4
+Council-based assurance
+Product, Architecture, Security, QA and Operations perspectives challenge outputs before consequential gates.
+5
+Evidence-driven delivery
+Every requirement, story, code change, test result and release artifact maintains provenance and traceability.
+6
+Human accountability
+Humans approve scope, exceptions, merges, risk acceptance and production release. Agents recommend and execute.
+Agent Harness | Proposed Solution PoV
+3
+
+----- Slide 8 -----
+SDLC agent pipeline: each stage produces governed evidence
+The pipeline is iterative. Stages 1–5 can loop back to Context Foundation when new evidence changes understanding.
+0
+Context Foundation
+Discover code, APIs, and data models
+Identify dependencies and integrations
+Analyze configurations and business rules
+Build as-is architecture
+Build and maintain the Context Graph
+1
+Requirements
+Capture business need
+Perform context discovery
+Drive clarification loops
+Generate the Req Doc
+Version and baseline
+The signed Req Doc
+2
+Planning
+Convert approved intent into epics and stories
+Define acceptance criteria
+Estimate effort
+Map dependencies
+Create sprint plans
+3
+Development
+Generate or modify code
+Create branches, commits, and PRs
+Run coding and standards checks
+Separate code producer from reviewer
+Prepare changes for review and merge
+4
+Verification & Test
+Generate unit and acceptance tests
+Execute automated tests
+Analyze test coverage
+Run static analysis
+Enforce quality gates
+5
+Release & Handoff
+Prepare release notes
+Create QA handoff package
+Create or update runbooks
+Update knowledge base
+Prepare feature/deployment plan
+Execute approval workflow
+Feedback loops preserve continuity: late-stage findings update the context graph, then selectively re-plan downstream work.
+Agent Harness | Proposed Solution PoV
+5
+Archaeologist
+BA - Documenter
+Scrum Master
+Developer
+Tester
+Handoff Manager
+
+----- Slide 9 -----
+Why Agent Harness
+The opportunity is not another coding assistant. It is a governed execution fabric across the SDLC.
+The enterprise problem
+SDLC work remains fragmented across requirements, code, test, release and operational tools.​
+Hand-offs repeatedly translate intent, creating delay, rework and traceability gaps.
+General-purpose AI tools optimize individual tasks but do not own end-to-end state, policy or evidence.
+Unbounded autonomy creates unacceptable security, quality and accountability risk.
+Our point of view
+Build a durable Context Foundation before scaling automation.
+Use specialized agents for bounded work and swarms for parallel discovery or review.
+Use councils and explicit human gates for architecture, security, QA and release decisions.
+Treat every output as a versioned, traceable artifact linked to source evidence.
+What changes
+From document-centric delivery to an evidence-linked context graph.
+From sequential hand-offs to event-driven, parallel agent collaboration.
+From opaque generation to observable runs, policy controls and independent review.
+From isolated automation to a reusable enterprise agent and skill platform.
+Outcome: faster cycle time with stronger traceability, smaller change sets and retained human accountability.
+Agent Harness | Proposed Solution PoV
+2
+
+----- Slide 10 -----
+Control plane and interaction components
+These components make autonomous work bounded, observable and enterprise-ready.
+Configuration & Policy
+Injects project scope, model/tool permissions, budgets, phase flags and guardrails into every agent run.
+Orchestrator & Agent Control Plane
+Maintains workflow state; routes agents; activates swarms/councils; manages retries, budgets, approvals and lineage.
+Tools & Services
+Provides controlled access to repositories, Git, Jira/Azure DevOps, wiki/APIs, diagram/document tools and MCP integration.
+Human-in-the-Loop Councils
+Product, Architecture, Security, QA and Operations councils review, approve, override or take control.
+Inputs & Users
+Accepts text, email, Office files, transcripts, diagrams and code; keeps architects, PMs and engineers inside the loop.
+Outcomes & Value
+Produces merge-ready changes, test evidence, QA handoff, updated knowledge and end-to-end traceability.
+Design implication: no agent receives unrestricted tool access; authorization is task-, role- and policy-specific.
+Agent Harness | Proposed Solution PoV
+6
+
+----- Slide 11 -----
+Agent Group and Work Streams
+Seven engines cover pipeline Stages 0–5, the control plane and the shared foundations.
+System Behavioral Knowledge Engine
+Pipeline: Stage 0 – Context Foundation
+Platform: Event Bus, Model & Tool Router, orchestration, routing and tracing
+Intent Resolution Engine
+Pipeline: Stages 1–2 – Requirements and Planning
+Platform: Inputs & Users; Req Doc, epics and stories
+Code Synthesis Engine
+Pipeline: Stage 3 – Development
+Platform: Tools & Services – repositories, Git and MCP access
+Verification and Quality Engine
+Pipeline: Stages 4–5 – Verification & Test, Release & Handoff
+Platform: Test and quality tools; quality gates
+Domain Adoption Engine
+Pipeline: Outside Stages 0–5
+Platform: Domain onboarding, live work items and baseline measurement
+Trust and Assurance Engine
+Pipeline: Cross-stage assurance
+Platform: Feedback & Continuous Learning; business outcomes and outcome measurement
+Together the engines cover Stages 0–5, the control plane and the shared foundations.
+Agent Harness | Proposed Solution PoV
+5
+Scale and Growth Engine
+Pipeline: Cross-stage growth
+Platform: Agent & Skill Registry; Enterprise Integration (Phase 2); agent-count measurement
+
+----- Slide 12 -----
+Shared foundations and governance
+Reusable platform services allow new agents and workflows to scale without rebuilding control mechanisms.
+Enterprise Context Foundation
+Versioned artifacts, metadata, lineage, embeddings, access controls, retention and federated sources.
+Agent & Skill Registry
+Catalog of agents, skills, tools, versions, personas, SLAs and domain mappings.
+Event Bus & Messaging
+Asynchronous orchestration, event-driven activation, durable hand-offs and audit trail.
+Model & Tool Router
+Selects the appropriate model/tool by task, risk, cost, latency and quality policy.
+Observability & Telemetry
+Captures traces, logs, metrics, cost, latency, quality, human interventions and compliance evidence.
+Enterprise Integration
+MCP and enterprise connectors integrate repositories, work management, IAM and governed data sources.
+Guardrails & Governance
+Security, privacy, IP protection, quotas, policy enforcement and approvals.
+Feedback & Continuous Learning
+Learn from defects, reviews and incidents; promote reuse only after governed acceptance.
+Operating Principles
+Human accountability, small reviewable changes, evidence-driven automation and controlled scale-up.
+Agent Harness | Proposed Solution PoV
+7
+
+----- Slide 13 -----
+Enterprise adoption view
+Start with a governed product baseline, then scale by adding integrations, skills and domain packs.
+1. Establish trust
+Provision the Context Foundation, control plane, identity boundaries, telemetry and human approval gates.
+Proof: traceable evidence, repeatable runs, no uncontrolled writes.
+2. Prove end-to-end value
+Run one bounded application flow from context discovery through Req Doc, plan, change, tests and QA handoff.
+Proof: cycle-time, rework, coverage, quality-gate and review metrics.
+3. Scale as a platform
+Add MCP/connectors, domain skills, model routing, more councils and reusable enterprise patterns.
+Proof: reuse rate, adoption, unit cost and policy compliance.
+LEADERSHIP DECISION
+Approve Agent Harness as an enterprise product scope, with named product, architecture, security and QA authorities and a bounded first implementation.
+Recommended success measures: lead-time reduction, requirement-to-test traceability, escaped defects, review effort, reuse and cost per completed workflow.
+Agent Harness | Proposed Solution PoV
+8
+
+----- Slide 14 -----
+Proposed solution architecture
+[IMAGE embedded: Picture 3]
+
+----- Slide 15 -----
+Sixteen skills write a BRD, and each one belongs to an agent
+Source: BRD Agent Build Plan v6.2 (right-sized)
+freshness_scoring
+A1
+scope_framing
+A1
+vocabulary_extraction
+A1
+ambiguity_detection
+A1 A4
+test_assertion_reading
+A2
+journey_modelling
+A2
+code_logic_reading
+A3
+config_analysis
+A3
+rule_normalisation
+A3
+regulatory_awareness
+A3 A7
+coverage_analysis
+A4
+conflict_adjudication
+A5
+confidence_reasoning
+A5
+criterion_derivation
+A6
+dependency_mapping
+A7
+narrative_framing
+A8
+BRD agent core
+A1 to A8, one fact core
+A1
+A2
+A3
+A4
+A5
+A6
+A7
+A8
+Shared: ambiguity_detection with A4,
+regulatory_awareness with A7.
+
+----- Slide 16 -----
+Facts first, then eight agents in a fixed order
+PREPARE
+SCOPE
+EXTRACT
+SYNTHESIZE
+DERIVE
+REPORT
+EXPORT
+Fact core
+A1 Discovery
+A2 User paths
+A3 Rules
+A4 Gaps
+A5 Synthesis
+A6 Criteria
+A7 Risk
+A8 Scribe
+Typed export
+Repos and docs
+G3 evidence gate
+BRD lock
+Read-only
+Word BRD
+No model calls
+The pipeline runner controls the order. A2 and A3 run in parallel, as do A6 and A7.

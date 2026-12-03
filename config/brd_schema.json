@@ -1,0 +1,375 @@
+{
+  "schema_version": "2.0",
+  "description": "Production-grade BRD section schema. Informed by IIBA BABOK v3 (Requirements Analysis & Design Definition), PMI BA Practice Guide, and common enterprise BRD templates. Each section declares the expected JSON output shape so sections can be generated structurally and rendered deterministically to markdown / docx / pdf.",
+  "sections": [
+    {
+      "id": "executive_summary",
+      "title": "Executive Summary",
+      "required": true,
+      "prompt": "Write a 1-paragraph executive summary targeting business leaders. State what is being built, the business problem solved, and the expected outcome. No implementation detail.",
+      "output": {"type": "paragraph"}
+    },
+    {
+      "id": "project_background",
+      "title": "Project Background",
+      "required": true,
+      "prompt": "Write 2-3 paragraphs on the business context driving this feature: what prior state exists, what triggered the need now, and what strategic initiative it supports.",
+      "output": {"type": "paragraph"}
+    },
+    {
+      "id": "goals",
+      "title": "Goals",
+      "required": true,
+      "prompt": "List 3-5 specific, measurable business and user goals. Each goal must be testable.",
+      "output": {
+        "type": "list_of_objects",
+        "schema": {
+          "id": "string (G1, G2, ...)",
+          "description": "string — the goal statement",
+          "measurable": "string — how success is observed",
+          "target": "string — target value or threshold, if quantitative"
+        }
+      },
+      "min_items": 3
+    },
+    {
+      "id": "success_metrics",
+      "title": "Success Metrics",
+      "required": true,
+      "prompt": "List quantifiable metrics used to evaluate feature success. Each must have a baseline (if known), target, and measurement method.",
+      "output": {
+        "type": "list_of_objects",
+        "schema": {
+          "metric": "string",
+          "baseline": "string — current value or 'TBD'",
+          "target": "string — target value",
+          "measurement_method": "string — how it is measured"
+        }
+      },
+      "min_items": 2
+    },
+    {
+      "id": "stakeholders",
+      "title": "Stakeholders",
+      "required": true,
+      "prompt": "List the stakeholder matrix for this feature. Include each stakeholder's role, influence level, and interest level. Distinct from user personas — stakeholders are decision-makers or impacted parties, not necessarily end users.",
+      "output": {
+        "type": "list_of_objects",
+        "schema": {
+          "name": "string — person or group name",
+          "role": "string",
+          "influence": "HIGH | MEDIUM | LOW",
+          "interest": "HIGH | MEDIUM | LOW",
+          "responsibility": "string — what they are accountable for"
+        }
+      },
+      "min_items": 1
+    },
+    {
+      "id": "user_personas",
+      "title": "User Personas",
+      "required": true,
+      "prompt": "Describe the end users of this feature. For each persona: name, role, primary goal, pain point this feature solves.",
+      "output": {
+        "type": "list_of_objects",
+        "schema": {
+          "name": "string",
+          "role": "string",
+          "goal": "string",
+          "pain_point": "string"
+        }
+      },
+      "min_items": 1
+    },
+    {
+      "id": "scope",
+      "title": "In Scope",
+      "required": true,
+      "prompt": "Explicit list of what is included in this feature. Pull directly from locked_scope.in_scope.",
+      "output": {"type": "list_of_strings"},
+      "min_items": 1
+    },
+    {
+      "id": "out_of_scope",
+      "title": "Out of Scope",
+      "required": true,
+      "prompt": "Explicit list of what is NOT included. Pull directly from locked_scope.out_of_scope.",
+      "output": {"type": "list_of_strings"},
+      "min_items": 1
+    },
+    {
+      "id": "actors",
+      "title": "Actors",
+      "required": true,
+      "prompt": "All human users, system actors, and external services that interact with this feature.",
+      "output": {
+        "type": "list_of_objects",
+        "schema": {
+          "name": "string",
+          "type": "human | system | external",
+          "role": "string — what they do in this feature"
+        }
+      },
+      "min_items": 1
+    },
+    {
+      "id": "user_journeys",
+      "title": "User Journeys",
+      "required": true,
+      "prompt": "Describe each user journey end-to-end. For each: name, actor, trigger, numbered steps, expected outcome, and error paths.",
+      "output": {
+        "type": "list_of_objects",
+        "schema": {
+          "name": "string",
+          "actor": "string",
+          "trigger": "string",
+          "steps": "list of strings (numbered implicitly)",
+          "outcome": "string",
+          "error_paths": "list of strings"
+        }
+      },
+      "min_items": 1
+    },
+    {
+      "id": "business_rules",
+      "title": "Business Rules",
+      "required": true,
+      "prompt": "Business rules that govern this feature. Rendered as a table.",
+      "output": {
+        "type": "list_of_objects",
+        "schema": {
+          "id": "string (BR1, BR2, ...)",
+          "rule": "string — plain English statement",
+          "condition": "string — when it applies",
+          "outcome": "string — what results"
+        }
+      },
+      "min_items": 1
+    },
+    {
+      "id": "data_requirements",
+      "title": "Data Requirements",
+      "required": true,
+      "prompt": "Data entities touched by this feature. For each: source, retention period, PII sensitivity, upstream/downstream lineage.",
+      "output": {
+        "type": "list_of_objects",
+        "schema": {
+          "entity": "string — data entity name",
+          "source": "string — system of record",
+          "retention": "string — retention policy",
+          "pii": "YES | NO",
+          "lineage": "string — upstream/downstream flows"
+        }
+      },
+      "min_items": 0
+    },
+    {
+      "id": "api_structure",
+      "title": "API Structure",
+      "required": false,
+      "prompt": "API contracts for this feature. For each endpoint: method, path, request payload summary, response payload summary, error codes.",
+      "output": {
+        "type": "list_of_objects",
+        "schema": {
+          "method": "GET | POST | PUT | PATCH | DELETE",
+          "path": "string — URL path",
+          "request": "string — request shape summary",
+          "response": "string — response shape summary",
+          "error_codes": "list of strings"
+        }
+      },
+      "min_items": 0
+    },
+    {
+      "id": "non_functional_requirements",
+      "title": "Non-Functional Requirements",
+      "required": true,
+      "prompt": "Performance, scalability, availability, observability, maintainability targets. Be specific — avoid vague targets.",
+      "output": {
+        "type": "list_of_objects",
+        "schema": {
+          "category": "performance | scalability | availability | security | observability | maintainability",
+          "requirement": "string",
+          "target": "string — quantitative target where possible",
+          "measurement": "string — how it is measured"
+        }
+      },
+      "min_items": 1
+    },
+    {
+      "id": "compliance_security",
+      "title": "Compliance & Security Requirements",
+      "required": true,
+      "prompt": "Regulatory and security requirements this feature must satisfy. Cover applicable frameworks (SOX, PCI, HIPAA, GDPR, SOC2, internal policies) and implementation notes.",
+      "output": {
+        "type": "list_of_objects",
+        "schema": {
+          "framework": "string — SOX, PCI-DSS, HIPAA, GDPR, SOC2, Internal, etc.",
+          "requirement": "string",
+          "implementation_notes": "string"
+        }
+      },
+      "min_items": 0
+    },
+    {
+      "id": "reporting_analytics",
+      "title": "Reporting & Analytics Requirements",
+      "required": false,
+      "prompt": "Reports, dashboards, or analytics needed to operate this feature. Distinct from success metrics — these are operational reports.",
+      "output": {
+        "type": "list_of_objects",
+        "schema": {
+          "report_name": "string",
+          "audience": "string — who consumes it",
+          "metrics": "list of strings",
+          "cadence": "string — real-time | daily | weekly | monthly | ad-hoc"
+        }
+      },
+      "min_items": 0
+    },
+    {
+      "id": "acceptance_criteria",
+      "title": "Acceptance Criteria",
+      "required": true,
+      "prompt": "Acceptance criteria in Given/When/Then format. Cover happy path, error paths, and edge cases. At least one AC per user journey and one per business rule.",
+      "output": {
+        "type": "list_of_objects",
+        "schema": {
+          "id": "string (AC1, AC2, ...)",
+          "scenario": "string — short title",
+          "given": "string",
+          "when": "string",
+          "then": "string"
+        }
+      },
+      "min_items": 2
+    },
+    {
+      "id": "dependencies",
+      "title": "Dependencies",
+      "required": true,
+      "prompt": "Technical dependencies (services, APIs, databases) and team dependencies (other teams that must deliver something).",
+      "output": {
+        "type": "list_of_objects",
+        "schema": {
+          "type": "technical | team | external",
+          "name": "string",
+          "owner": "string",
+          "status": "available | planned | at-risk"
+        }
+      },
+      "min_items": 0
+    },
+    {
+      "id": "constraints",
+      "title": "Constraints",
+      "required": true,
+      "prompt": "Constraints that bound this feature: technical, budget, timeline, regulatory, organizational. Each with its impact.",
+      "output": {
+        "type": "list_of_objects",
+        "schema": {
+          "type": "technical | budget | timeline | regulatory | organizational",
+          "description": "string",
+          "impact": "string — how it constrains the solution"
+        }
+      },
+      "min_items": 0
+    },
+    {
+      "id": "assumptions",
+      "title": "Assumptions",
+      "required": true,
+      "prompt": "Populated from the assumption_registry.json produced by the Clarification Agent. Do not generate — rendered deterministically.",
+      "output": {
+        "type": "list_of_objects",
+        "schema": {
+          "id": "string",
+          "statement": "string",
+          "risk_if_wrong": "HIGH | MEDIUM | LOW",
+          "owner": "string",
+          "status": "OPEN | MONITOR | RESOLVED"
+        }
+      },
+      "min_items": 0,
+      "auto_populate": "assumption_registry"
+    },
+    {
+      "id": "risks",
+      "title": "Risks",
+      "required": true,
+      "prompt": "Risks to delivery or operation. For each: description, likelihood, impact, mitigation.",
+      "output": {
+        "type": "list_of_objects",
+        "schema": {
+          "id": "string (R1, R2, ...)",
+          "description": "string",
+          "likelihood": "HIGH | MEDIUM | LOW",
+          "impact": "HIGH | MEDIUM | LOW",
+          "mitigation": "string"
+        }
+      },
+      "min_items": 0
+    },
+    {
+      "id": "training_support",
+      "title": "Training & Support",
+      "required": false,
+      "prompt": "Enablement plan, documentation deliverables, and support model for this feature at and after launch.",
+      "output": {
+        "type": "object",
+        "schema": {
+          "training_plan": "string",
+          "documentation": "list of strings — doc deliverables",
+          "support_model": "string — tier/channel/SLA",
+          "rollout_plan": "string"
+        }
+      }
+    },
+    {
+      "id": "glossary",
+      "title": "Glossary",
+      "required": false,
+      "prompt": "Domain terms used in this BRD that a reader outside the team may not know. Keep short — define only what is actually used.",
+      "output": {
+        "type": "list_of_objects",
+        "schema": {
+          "term": "string",
+          "definition": "string"
+        }
+      },
+      "min_items": 0
+    },
+    {
+      "id": "references",
+      "title": "References",
+      "required": false,
+      "prompt": "Prior artifacts referenced in producing this BRD. Populated from context_summary.related_artifacts — rendered deterministically.",
+      "output": {
+        "type": "list_of_objects",
+        "schema": {
+          "path": "string",
+          "description": "string"
+        }
+      },
+      "min_items": 0,
+      "auto_populate": "context_references"
+    },
+    {
+      "id": "approval_signoff",
+      "title": "Approval & Sign-off",
+      "required": true,
+      "prompt": "Formal sign-off block. One row per approver with role, name, date, decision. At BRD draft stage, decisions are PENDING; at sign-off, Architect (and optionally PM) are marked APPROVED.",
+      "output": {
+        "type": "list_of_objects",
+        "schema": {
+          "role": "string — Business Owner, Architect, Product Manager, etc.",
+          "name": "string",
+          "date": "string — YYYY-MM-DD or PENDING",
+          "decision": "APPROVED | PENDING | REJECTED"
+        }
+      },
+      "min_items": 1,
+      "auto_populate": "signoff_block"
+    }
+  ]
+}

@@ -1,0 +1,886 @@
+=== DOCX: SDLC_Agentic_Framework_Architecture.docx ===
+
+SDLC AGENTIC FRAMEWORK
+Full Architecture Design Document
+New Feature Development — End-to-End Automation
+Version 1.0  |  POC Baseline  |  Phase 1 — Local
+Intake → BRD → Stories → Sprint Plan → Code → Review → Sanity → Release
+[Heading 1] Table of Contents
+[Heading 1] Section 1 — System Overview
+[Heading 2] 1.1  Purpose
+The SDLC Agentic Framework automates the end-to-end software development lifecycle for new feature development — from raw requirement intake through BRD generation, story creation, sprint planning, code generation, code review, Git operations, unit test sanity, and release handoff. It builds on the BRD Agentic Framework and KB-Store architecture already established, extending them downstream across the full development pipeline.
+The system is designed to assist a Senior Architect (or eventually a PM) by acting as an intelligent co-pilot — thinking like a BA during requirements, a PO during grooming, a Scrum Master during planning, a Senior Developer during coding, a Tech Lead during review, and a QA engineer during sanity checks.
+[Heading 2] 1.2  Design Principles
+Agentic-First: Automate every step that can be automated. Human loop triggered only at deliberate, defined gates.
+Graceful Fallback: If an artifact does not exist, start fresh. If it does exist, use it. Never be rigid.
+KB-Forward: Every artifact generated is stored. Every agent looks up what exists before doing any work.
+Config-Driven: No hardcoded client, brand, or path. Everything configurable. Phase 2 swaps local for Apex/MCP via config flag only.
+Tool-First: Use static tools wherever possible. No LLM cycles wasted on what a tool can do.
+Versioning by Immutability: Never edit existing BRDs. New feature = new child document. Mid-sprint change = version bump. Full lineage always traceable.
+Context Graph Always On: Every agent checks the KB graph before starting work. Context graph SVGs generated at major milestones to show the knowledge trail.
+Human Options Respected: Architect can skip, defer, override, or take manual control at any step. The system assists — it does not dictate.
+Phase 1 = Local POC. Phase 2 = Apex/MCP integration. Same agents, same config, different backend.
+[Heading 2] 1.3  Scope
+[Heading 3] In Scope — Phase 1 POC
+Requirement intake in any format (text, Excel, sequence diagram, transcript)
+KB lookup on local folder structure and JSON graph index
+Clarification loop between agent and Architect
+BRD generation and versioning
+Epic → User Story → Subtask decomposition with AC
+Story point estimation, prioritization, dependency mapping
+Sprint plan generation
+Code generation — two-step (MD review then actual code)
+Git operations agent — clone, pull, push, PR, merge, conflict handling
+Code review against BRD AC
+Unit test and AC sanity check
+Release notes and QA handoff package
+KB folder update and JSON graph index maintenance
+Context graph SVG snapshots at three milestones
+Streamlit UI layer (configurable — CLI or Streamlit)
+[Heading 3] Out of Scope — Phase 1 POC
+RAG / vector store / LightRAG retrieval
+Full QE regression test suite execution
+Defect triage agent (separate project)
+Apex MCP live integration (placeholder config only)
+NSA gap analysis			
+Multi-user / concurrent agent runs
+[Heading 2] 1.4  High-Level System Map
+The pipeline flows in five phases. Each phase is managed by the Orchestrator. Agents within a phase can run sequentially or in parallel based on dependencies. The KB Store light utility runs as a shared service across all agents.
+[Heading 1] Section 2 — Configuration File
+The config file is the single point of control for the entire framework. No paths, client names, or integration endpoints are hardcoded in any agent. The config file is loaded by the Orchestrator at startup and injected into every agent at activation time.
+The config is designed to be generic — it works for any client, any brand, any service. The developer fills it in at setup time. Comments in the config explain what each field means with examples drawn from the Value/Total Wireless hierarchy used during design.
+[Heading 1] Section 3 — Folder Structure & KB Graph Schema
+[Heading 2] 3.1  Local Folder Structure
+The folder structure mirrors what the KB-Store would maintain in production. It is the physical manifestation of the knowledge graph — every folder is a node, every file is an artifact. The structure is generic and driven entirely by the config file values.
+KB/
+  {epic_name}/                          ← EPIC = Service level (e.g. OrderManagement)
+    {feature_name}/                      ← Feature = Specific work (e.g. ShopMore)
+      BRD/
+        BRD_{epic}_{feature}_v1.md       ← Working BRD — versioned on every change
+        BRD_{epic}_{feature}_signed.md   ← Signed-off copy — immutable after sign-off
+        [ref: BRD_{epic}_master.md]      ← Pointer to parent Epic-level BRD if exists
+      Process/
+        sprint_plan.md                   ← Sprint plan with story list, estimates, dates
+        stories/
+          EPIC_{epic}_{feature}.json     ← Epic definition
+          STORY_{id}_{title}.json        ← One file per User Story with AC
+        subtasks/
+          TASK_{id}_{title}.json         ← One file per Subtask
+        tickets/
+          defects/                        ← Defect tickets raised during sanity check
+          qa_handoff_ticket.json          ← QA handoff ticket generated by Release Agent
+      DevTasks/
+        code_plan_{feature}_v1.md        ← Code generation plan (MD review step)
+        code_review_report.md            ← Code review findings
+        unit_test_results.md             ← Sanity agent unit test output
+        ac_sanity_report.md              ← AC pass/fail against BRD
+        automation_scripts/              ← Any generated scripts
+      ContextGraphs/
+        context_graph_pre_brd.svg        ← Snapshot #1: after KB lookup, before BRD gen
+        context_graph_pre_plan.svg       ← Snapshot #2: after BRD sign-off, before plan
+        context_graph_post_release.svg   ← Snapshot #3: after release, full picture
+  graph/
+    knowledge_graph.json                 ← JSON graph index — nodes, edges, artifact refs
+    knowledge_graph_backup_{date}.json   ← Auto-backup before every write
+  {epic_name}/                           ← Another feature under same EPIC
+    {another_feature}/                   ← Same structure — sibling feature folder
+      ...
+  {another_epic}/                        ← Different EPIC entirely
+    ...
+[Heading 2] 3.2  BRD Versioning Rules
+[Heading 2] 3.3  JSON Graph Index Schema
+The knowledge_graph.json file is the navigation layer for the local KB. It is not a vector store and not a document store. It records nodes (artifacts and features), edges (relationships between them), and the release grouping. Agents query this file to understand what exists before starting work. The KB Store light utility maintains this file.
+{
+  "graph_version": "1.0",
+  "last_updated": "2026-05-23T00:00:00Z",
+  "release_index": {
+    "R2026_Q2_01": {
+      "features": ["OrderManagement/ShopMore", "OrderManagement/PortIn"],
+      "created_at": "2026-05-01"
+    }
+  },
+  "nodes": {
+    "node_OrderMgmt_ShopMore": {
+      "node_id": "node_OrderMgmt_ShopMore",
+      "epic": "OrderManagement",
+      "feature": "ShopMore",
+      "release_id": "R2026_Q2_01",
+      "status": "in_progress",
+      "artifacts": {
+        "brd": ["BRD_OrderMgmt_ShopMore_v1.md", "BRD_OrderMgmt_ShopMore_signed.md"],
+        "stories": ["STORY_001_AddToCart.json", "STORY_002_Checkout.json"],
+        "sprint_plan": ["sprint_plan.md"],
+        "code_plan": ["code_plan_ShopMore_v1.md"],
+        "code_review": ["code_review_report.md"],
+        "test_results": ["unit_test_results.md", "ac_sanity_report.md"],
+        "context_graphs": ["context_graph_pre_brd.svg", "context_graph_post_release.svg"]
+      },
+      "confidence": "HIGH",
+      "created_at": "2026-05-23T00:00:00Z"
+    }
+  },
+  "edges": [
+    {
+      "edge_id": "edge_001",
+      "from": "node_OrderMgmt_ShopMore",
+      "to": "node_OrderMgmt_PortIn",
+      "relationship": "SAME_EPIC",
+      "strength": "direct",
+      "release_id": "R2026_Q2_01",
+      "notes": "Both features under OrderManagement in same release"
+    },
+    {
+      "edge_id": "edge_002",
+      "from": "node_OrderMgmt_ShopMore",
+      "to": "node_Identity_Auth",
+      "relationship": "DEPENDS_ON",
+      "strength": "weak",
+      "notes": "ShopMore checkout references Identity auth service"
+    }
+  ],
+  "alias_index": {
+    "shop more": "node_OrderMgmt_ShopMore",
+    "shopping cart": "node_OrderMgmt_ShopMore",
+    "port in": "node_OrderMgmt_PortIn"
+  }
+}
+Edge strength values: direct (solid line in SVG) | weak (dotted line in SVG). Direct relationships are same-EPIC, same-release, or explicit dependency. Weak relationships are inferred from shared actors, shared data entities, or cross-domain references detected during clarification.
+[Heading 1] Section 4 — Context Graph SVG Snapshots
+The context graph is a static SVG diagram generated at three key milestones. It is not interactive. Its sole purpose is to show — visually — what artifacts and prior knowledge the agents considered and what was generated. It tells the story of knowledge accumulation across the pipeline run.
+The SVG is generated by the KB Store light utility using NetworkX for graph layout and matplotlib or svgwrite for rendering. It is saved to the ContextGraphs folder of the current feature and displayed inline in the Streamlit UI at the moment of generation.
+[Heading 3] SVG Visual Language
+Node shapes: Rectangle = BRD artifact, Circle = Story/Plan artifact, Diamond = Code/Test artifact, Hexagon = External dependency
+Node colours: Green = HIGH confidence, Amber = MEDIUM confidence, Red = LOW confidence, Grey = referenced but not generated this run
+Edge styles: Solid line = direct/strong relationship, Dotted line = weak/inferred relationship
+Edge labels: SAME_EPIC, DEPENDS_ON, DERIVED_FROM, SAME_RELEASE, REFERENCES
+Legend always included in bottom-left corner of SVG
+Filename and generation timestamp embedded in SVG footer
+[Heading 1] Section 5 — Orchestrator
+The Orchestrator is the pipeline manager and state keeper for the entire framework run. It does not perform domain work — it sequences, monitors, manages HITL gates, injects config and context into every agent at activation, and handles iteration when human feedback arrives.	
+[Heading 1] Section 6 — The Agents
+The framework has eleven specialised agents plus the Orchestrator. Each agent carries a DNA schema — identity, skills, tools, sub-agents, entry and exit criteria, and HITL triggers. Agents think in the persona of their human equivalent. They use static tools wherever possible and call the LLM only for reasoning tasks that tools cannot handle.
+[Heading 2] Agent 1 — Intake Agent  "The Listener"
+[Heading 2] Agent 2 — Context Agent  "The Archaeologist"
+Thinks like an architect doing a pre-engagement knowledge audit. Checks everything that already exists before any new work begins. Builds the context graph that all downstream agents will reference.
+[Heading 2] Agent 3 — Clarification Agent  "The Inquisitor"
+Thinks like a Senior Architect reviewing a requirement before committing a team to it. Helpful, not interrogating. The goal is to assist the human architect to catch everything — not to block progress. It brings the context of what already exists so the human does not have to remember it.
+[Heading 2] Agent 4 — BRD Agent  "The Documenter"
+Thinks like a Senior BA writing a formal requirements document. Uses the locked scope, context summary, and prior BRD artifacts to produce a complete, structured BRD. Applies the same BRD template established in the BRD Agentic Framework project.
+[Heading 2] Agent 5 — Story Agent  "The Groomer"
+Thinks like an experienced Product Owner running a grooming session. Breaks the signed BRD into a well-structured, estimable backlog. Defines the Epic, writes User Stories with rich AC, creates Subtasks. Prioritises by business value, not technical complexity.
+[Heading 2] Agent 6 — Plan Agent  "The Scrum Master"
+[Heading 2] Agent 7 — Code Agent  "The Developer"
+Thinks like a Senior Developer implementing against well-defined acceptance criteria. Works task by task. Never generates the whole feature in one shot. Always checks what exists in the repo before writing a line. Gives the Architect full control over how much automation to accept.
+[Heading 2] Agent 8 — Git Agent  "The Gatekeeper"
+A dedicated sub-agent called by the Orchestrator whenever a Git operation is needed. The Architect decides at runtime whether Git is enabled. All Git operations are logged regardless of whether they execute.
+[Heading 2] Agent 9 — Review Agent  "The Tech Lead"
+[Heading 2] Agent 10 — Sanity Agent  "The Smoke Tester"
+[Heading 2] Agent 11 — Release Agent  "The Handoff Manager"
+This is a dev-side release — handoff to QA stage, not production release. Packages all artifacts, writes release notes, completes the QA handoff ticket, updates the KB, and generates the final context graph.
+[Heading 1] Section 7 — KB Store Light Utility
+The KB Store light utility is not an agent. It is a shared Python module called by multiple agents to perform consistent read/write operations on the local KB folder structure and JSON graph index. It is the lightweight POC equivalent of the full KB-Store component described in KB_Architecture_Design_v4.
+[Heading 1] Section 8 — Streamlit UI Layer
+The Streamlit UI is a thin presentation layer that sits on top of the agent pipeline. All agent logic runs in Python underneath. Streamlit handles display, file uploads, HITL approval buttons, and inline SVG rendering. The UI mode is controlled by ui_mode in config.
+[Heading 1] Section 9 — Full Pipeline Flow
+The following table describes the complete pipeline from intake to release. Each row is one pipeline step — agent, action, HITL gate, and output artifact.
+[Heading 1] Section 10 — Phase 2 Design Placeholders
+Phase 2 builds on the same agent architecture. The agents do not change — only the storage backend and integration adapters change. All Phase 2 touch points are captured in the config file as placeholder fields. The following table documents what Phase 2 will add.
+[Heading 1] Section 11 — Glossary
+
+--- Table 1 ---
+Phase | Agents | Key Output
+1 — Requirements | Intake → Context → Clarification → BRD | Signed BRD, Context Graph SVG #1
+2 — Planning | Story → Plan | Epic/Story/Subtask files, Sprint Plan, Context Graph SVG #2
+3 — Development | Code → Git → Review | Code files, PR, Code Review Report
+4 — Sanity | Sanity Agent | Unit test results, AC pass/fail report
+5 — Release | Release Agent | Release notes, QA ticket, KB updated, Context Graph SVG #3
+
+--- Table 2 ---
+Field | Description & Example
+project_name | Human-readable label for this run. Example: TotalWireless_OrderMgmt_ShopMore
+client | Client or organisation name. Example: Value. Leave blank for generic use.
+brand | Brand within the client. Example: TotalWireless. Optional — can be blank.
+epic_name | Service-level EPIC name. This is the top-level folder. Example: OrderManagement. Maps to: KB/{epic_name}/
+feature_name | Specific feature being developed. Example: ShopMore. Maps to: KB/{epic_name}/{feature_name}/
+release_id | Release label for this sprint cycle. Example: R2026_Q2_01. Used to group related features in context graph.
+repo_path | Absolute path to the local source code repository. Example: /home/dev/repos/order-mgmt
+kb_root_path | Root path of the KB folder structure. Example: /home/dev/KB
+llm_model | LLM model identifier to use. Example: claude-sonnet-4-20250514
+ui_mode | Interface mode. Values: cli | streamlit. Determines whether agents interact via terminal or Streamlit app.
+hitl_mode | Human-in-the-loop mode. Values: wait_for_input (architect approves each gate) | auto_approve (demo mode — skips all gates automatically).
+clarification_mode | How clarification Q&A is handled. Values: interactive (architect types in real time) | file_based (agent writes questions to clarification.txt, architect edits and saves, agent reads back).
+code_gen_mode | Code generation flow control. Values: full (MD review then actual code) | md_only (generate MD, architect codes manually) | direct (skip MD, generate code directly). Architect can override at runtime.
+git_enabled | Enable Git agent operations. Values: true | false. If false, Git steps are logged but not executed.
+git_remote_url | Remote Git repository URL. Example: https://github.com/org/repo.git. Used by Git agent for push/PR operations. Placeholder for Phase 1.
+git_default_branch | Default branch name. Example: main. Git agent targets this for merge.
+context_graph_milestones | List of pipeline steps that trigger a context graph SVG snapshot. Default: [post_context_lookup, post_plan_signoff, post_release]. Agent names from pipeline.
+phase | Deployment phase. Values: local (Phase 1 POC) | apex (Phase 2 live integration). Controls which storage and integration adapters are active.
+apex_mcp_url | Apex MCP server URL. Placeholder for Phase 2. Example: https://apex.verizon.internal/mcp. Not used in Phase 1.
+apex_epic_template_id | Apex Epic ticket template ID. Placeholder for Phase 2. Not used in Phase 1.
+apex_story_template_id | Apex User Story ticket template ID. Placeholder for Phase 2.
+confluence_url | Confluence base URL for KB sync. Placeholder for Phase 2.
+artifact_naming_prefix | Prefix used in artifact filenames. Follows convention: {brand}_{epic}_{feature}. Example: TW_OrderMgmt_ShopMore. If brand is blank: {epic}_{feature}.
+log_level | Logging verbosity. Values: debug | info | warn. Recommend info for demo, debug for development.
+
+--- Table 3 ---
+Scenario | Action
+New feature on existing EPIC | Create new child: BRD_{epic}_{feature}_v1.md. Add reference pointer to parent EPIC BRD.
+Mid-sprint requirement change | Bump version: BRD_{epic}_{feature}_v2.md. Never edit v1. v1 is immutable after creation. Changelog entry added to new version.
+Sign-off received | Copy current version to BRD_{epic}_{feature}_signed.md. Signed copy is immutable. Working version can still evolve.
+Multiple teams on same EPIC | Each team has its own feature folder. No shared file editing. BRDs are independent child documents under the same EPIC folder.
+Querying all BRDs for an EPIC | List all files in KB/{epic_name}/*/BRD/ — every feature BRD is discoverable. JSON graph index maps all relationships.
+
+--- Table 4 ---
+Snapshot | Triggered By | What It Shows
+#1 — Pre-BRD | Context Agent completes KB lookup | All existing artifacts found in KB. Prior BRDs, stories, test cases referenced. Nodes = artifacts. Edges = relationships. Colour = confidence level. This is the input picture.
+#2 — Pre-Plan | BRD sign-off received | Adds the newly generated BRD to the graph. Shows BRD connected to prior artifacts it was derived from. Shows scope of what the plan agent will work with.
+#3 — Post-Release | Release Agent completes | Full picture. All artifacts generated this run added. Release grouping shown. Direct edges (solid) and weak edges (dotted) both visible. Same-release sibling features shown as related nodes.
+
+--- Table 5 ---
+AGENT DNA — Orchestrator — The Conductor
+Agent ID | ORCH-001
+Agent Name | Orchestrator — The Conductor
+Version | 1.0
+Domain Role | Pipeline Manager, State Keeper, HITL Gate Manager
+Pipeline Stage | Always active — spans entire pipeline
+Human Equivalent | Engineering Manager / Delivery Lead
+SKILLS
+Pipeline Sequencing | Activates agents in correct order based on phase and dependency satisfaction | Proficiency: Expert
+State Management | Maintains run-level state — what has completed, what is pending, what is blocked | Proficiency: Expert
+HITL Gate Management | Surfaces approval requests to Architect/PM via CLI or Streamlit. Tracks pending decisions. | Proficiency: Expert
+Config Injection | Loads config file at startup. Injects relevant config slice into each agent at activation. | Proficiency: Expert
+Iteration Management | Handles re-runs when human feedback arrives. Re-activates affected downstream agents. | Proficiency: Advanced
+Error Handling | Detects agent failures. Logs, surfaces to human, offers retry or skip options. | Proficiency: Advanced
+TOOLS AVAILABLE
+ | Config loader (YAML/JSON reader)
+ | State store (JSON file — run_state.json written to feature folder)
+ | KB Store light utility (shared read/write interface)
+ | CLI output handler / Streamlit UI bridge
+ | Logger (structured JSON log per run)
+SUB-AGENTS
+pipeline_manager | Sequences agent activation. Manages parallel execution where applicable (e.g. Story and Plan agents are sequential; Code and Git agents are tightly coupled).
+state_monitor | Watches run_state.json. Detects when exit criteria for each agent are met. Triggers next agent. Detects stalls.
+hitl_gate_manager | Receives HITL packages from agents. Surfaces via UI or CLI. Tracks pending approvals. Sends re-activation signal when response received.
+iteration_manager | When human feedback modifies a prior artifact (e.g. BRD edited after sign-off), determines which downstream agents must re-run and triggers them.
+context_graph_trigger | Monitors pipeline milestones. Calls KB Store SVG generator at configured milestone events.
+ENTRY CRITERIA
+ | Config file exists and is valid
+ | KB root path is accessible
+ | Repo path is accessible (or noted as unavailable for greenfield)
+ | LLM model is reachable
+EXIT CRITERIA
+ | All pipeline phases completed or formally skipped
+ | All HITL gates resolved (approved, rejected, or bypassed via auto_approve mode)
+ | Final KB folder state written and JSON graph index updated
+ | Run summary written to run_log.json
+HITL TRIGGERS
+ | BRD ready for review — surfaces BRD document to Architect and PM for sign-off
+ | Sprint plan ready for review — surfaces plan to Architect
+ | Code plan MD ready — surfaces code generation plan to Architect before actual code generation
+ | Code review findings — surfaces review report to Architect before commit approval
+ | Any agent signals a blocking ambiguity it cannot resolve
+STATE / KB READS | STATE / KB WRITES
+config.yaml | run_state.json
+run_state.json | run_log.json
+knowledge_graph.json | 
+
+--- Table 6 ---
+AGENT DNA — Intake Agent — The Listener
+Agent ID | AG1-INTAKE
+Agent Name | Intake Agent — The Listener
+Version | 1.0
+Domain Role | Requirement Ingestion and Normalisation
+Pipeline Stage | Phase 1 — Step 1
+Human Equivalent | Senior BA conducting stakeholder intake
+SKILLS
+Multi-Format Ingestion | Reads plain text, Excel/CSV, sequence diagrams (image or text), meeting transcripts, email threads | Proficiency: Expert
+Requirement Normalisation | Converts any input format into a structured requirement object with fields: what, who, why, constraints, known dependencies | Proficiency: Expert
+Source Tagging | Tags every piece of information with its source format and confidence — stated vs inferred | Proficiency: Advanced
+Ambiguity Flagging | Detects weasel words, unstated assumptions, and vague scope signals. Flags for clarification agent. | Proficiency: Expertx`x`
+Greenfield Detection | Determines if this is a new feature on existing system or fully greenfield. Adjusts downstream pipeline accordingly. | Proficiency: Advanced
+TOOLS AVAILABLE
+ | File reader — plain text, markdown, CSV, JSON
+ | Excel parser — openpyxl or pandas (static — no LLM)
+ | Image description (if sequence diagram is an image — one LLM call)
+ | Weasel word detector — static regex pattern list (no LLM)
+ | Requirement schema validator — static JSON schema check
+SUB-AGENTS
+format_detector | Identifies input format and routes to correct parser. Static tool — no LLM.
+requirement_normaliser | Converts parsed content into structured requirement object. LLM call for freeform text inputs.
+ambiguity_flagger | Scans normalised requirement for vague language. Tags each flag with: term, location, suggested clarification question. Static tool first, LLM for complex cases.
+ENTRY CRITERIA
+ | Orchestrator has activated this agent
+ | Input provided — can be any format: text, file path, pasted content
+ | Config loaded with epic_name, feature_name, artifact_naming_prefix
+EXIT CRITERIA
+ | Structured requirement object written to run_state.json
+ | Input format and confidence recorded
+ | Ambiguity flags list produced and passed to Clarification Agent
+ | Greenfield flag set (true/false) in run_state.json
+STATE / KB READS | STATE / KB WRITES
+config.yaml | run_state.json → requirement_object, ambiguity_flags, greenfield_flag
+raw input from CLI or Streamlit file upload | 
+
+--- Table 7 ---
+AGENT DNA — Context Agent — The Archaeologist
+Agent ID | AG2-CONTEXT
+Agent Name | Context Agent — The Archaeologist
+Version | 1.0
+Domain Role | KB Lookup, Context Graph Construction, Prior Artifact Discovery
+Pipeline Stage | Phase 1 — Step 2
+Human Equivalent | Senior Architect conducting knowledge audit
+SKILLS
+KB Graph Navigation | Reads JSON graph index to find all related nodes and edges for this epic and feature | Proficiency: Expert
+Artifact Retrieval | Locates and reads relevant existing artifacts — BRDs, stories, test cases, code plans | Proficiency: Expert
+Dependency Discovery | Identifies other features and EPICs this work may touch based on graph edges and requirement content | Proficiency: Advanced
+Context Summarisation | Synthesises all found artifacts into a concise context summary for downstream agents | Proficiency: Expert
+Greenfield Handling | When no prior artifacts exist — notes this explicitly and sets context to empty. Never fabricates prior context. | Proficiency: Expert
+Gap Identification | Notes what should exist but doesn't — missing BRD, missing stories from prior related feature | Proficiency: Advanced
+TOOLS AVAILABLE
+ | JSON graph index reader (static — no LLM)
+ | File system walker — finds artifacts in KB folder by pattern
+ | Markdown/JSON reader — reads existing BRD and story files
+ | NetworkX — builds in-memory graph from JSON index for traversal
+ | SVG generator — generates Context Graph Snapshot #1 (KB Store utility call)
+SUB-AGENTS
+graph_navigator | Queries knowledge_graph.json for nodes matching epic_name and feature_name. Returns related node list. Static — no LLM.
+artifact_reader | Reads all artifact files referenced by found nodes. Produces summary per artifact: type, confidence, key content points.
+dependency_tracer | Follows DEPENDS_ON and SAME_EPIC edges outward. Finds all directly and weakly related features. Flags for clarification agent.
+context_summariser | Writes consolidated context_summary.json — what exists, what was found, what is missing, confidence per item. This is what all downstream agents read.
+svg_snapshot_trigger | Calls KB Store utility to generate Context Graph SVG #1. Passes current graph state and artifact list.
+ENTRY CRITERIA
+ | Intake Agent has completed — requirement_object available in run_state.json
+ | KB root path accessible
+ | knowledge_graph.json readable (may be empty for first run — handled gracefully)
+EXIT CRITERIA
+ | context_summary.json written to feature folder
+ | All found artifact paths logged in run_state.json
+ | Dependency flags passed to Clarification Agent
+ | Context Graph SVG #1 generated and saved to ContextGraphs folder
+ | Greenfield confirmed or prior context confirmed in run_state.json
+STATE / KB READS | STATE / KB WRITES
+knowledge_graph.json | context_summary.json
+all existing artifact files in KB matching epic/feature | run_state.json → context_findings, dependency_flags
+run_state.json → requirement_object | ContextGraphs/context_graph_pre_brd.svg
+
+--- Table 8 ---
+AGENT DNA — Clarification Agent — The Inquisitor
+Agent ID | AG3-CLARIFY
+Agent Name | Clarification Agent — The Inquisitor
+Version | 1.0
+Domain Role | Scope Locking, Dependency Confirmation, Assumption Registration
+Pipeline Stage | Phase 1 — Step 3
+Human Equivalent | Senior Architect conducting requirement review and design pre-check
+SKILLS
+Architectural Thinking | Evaluates requirement against existing system context. Identifies integration points, potential conflicts, missing constraints. | Proficiency: Expert
+Dependency Questioning | Asks targeted questions about upstream and downstream dependencies based on context graph findings | Proficiency: Expert
+Empathetic Communication | Frames questions helpfully — assists the human, does not interrogate. One clear question at a time. | Proficiency: Expert
+Assumption Registration | Every unresolved ambiguity becomes a named assumption with: statement, basis, risk if wrong, owner | Proficiency: Expert
+Scope Boundary Definition | Confirms what is in scope, what is out of scope, what is deferred. Never lets scope remain fuzzy. | Proficiency: Advanced
+Context Surfacing | Presents relevant prior artifacts and findings from Context Agent before asking questions — gives human full picture first | Proficiency: Expert
+TOOLS AVAILABLE
+ | Ambiguity flag reader — reads flags from Intake Agent (static)
+ | Context summary reader — reads context_summary.json (static)
+ | Dependency flag reader — reads dependency_flags from Context Agent (static)
+ | Q&A file writer/reader — writes clarification.txt, reads architect response (static file I/O)
+ | CLI input handler — reads real-time typed responses
+ | Assumption registry writer — appends to assumption_registry.json (static)
+SUB-AGENTS
+question_builder | Combines ambiguity flags + dependency flags + context gaps into a prioritised question list. Groups related questions. Removes duplicates. Static logic + LLM for phrasing.
+context_presenter | Before asking any question — presents relevant prior artifacts to the architect. 'Here is what already exists that relates to this feature.' Gives full picture first.
+interactive_handler | For interactive mode — presents one question at a time in CLI or Streamlit. Waits for response. Validates response is not empty. Allows architect to say 'skip' or 'come back'.
+file_based_handler | For file_based mode — writes all questions to clarification.txt with numbered format. Waits for file to be saved with responses. Reads back and maps answers to questions.
+scope_lock_writer | Once all questions answered — produces locked_scope.json: in_scope[], out_of_scope[], deferred[], assumptions[], confirmed_dependencies[]. This is the final scope document.
+assumption_registry | Maintains assumption_registry.json. Every unanswered or partially answered question becomes a logged assumption. No assumption goes untracked.
+ENTRY CRITERIA
+ | Context Agent has completed — context_summary.json available
+ | Ambiguity flags from Intake Agent available in run_state.json
+ | Dependency flags from Context Agent available in run_state.json
+ | ui_mode and clarification_mode loaded from config
+EXIT CRITERIA
+ | locked_scope.json written to feature BRD folder
+ | assumption_registry.json initialised and populated
+ | All ambiguity flags either resolved or logged as assumptions
+ | All dependency flags either confirmed or logged as deferred
+ | Architect has explicitly confirmed scope is locked (HITL gate)
+HITL TRIGGERS
+ | Scope lock confirmation — architect must explicitly confirm locked_scope.json is final before BRD generation begins. This is a deliberate gate.
+ | Any question where architect responds with 'I don't know' or equivalent — agent flags as high-risk assumption and asks if architect wants to proceed or escalate.
+STATE / KB READS | STATE / KB WRITES
+context_summary.json | clarification.txt (file_based mode)
+run_state.json → ambiguity_flags, dependency_flags | locked_scope.json
+clarification.txt (file_based mode) | assumption_registry.json
+ | run_state.json → scope_locked flag
+EXECUTION PHASES
+Phase 1 — Present Context | Show architect what already exists. Do not ask questions yet. Let human orient themselves.
+Phase 2 — Ask Questions | Work through question list — interactive or file-based per config. One topic at a time. Confirm each answer before moving on.
+Phase 3 — Lock Scope | Summarise confirmed scope. Present locked_scope.json to architect for final confirmation. HITL gate.
+Phase 4 — Register Assumptions | Any unresolved items become logged assumptions. Produce assumption_registry.json.
+
+--- Table 9 ---
+AGENT DNA — BRD Agent — The Documenter
+Agent ID | AG4-BRD
+Agent Name | BRD Agent — The Documenter
+Version | 1.0
+Domain Role | BRD Generation, Versioning, Sign-off Management
+Pipeline Stage | Phase 1 — Step 4
+Human Equivalent | Senior BA — documentation specialist
+SKILLS
+BRD Authoring | Producing complete, structured BRDs with all standard sections. Plain English, actor-named, outcome-stated. | Proficiency: Expert
+Template Application | Applying the standard BRD template consistently across all features and all clients | Proficiency: Expert
+Context Integration | Weaving prior artifact findings, assumption registry, and locked scope into a coherent requirements document | Proficiency: Expert
+Versioning Management | Creating child BRDs, maintaining version history, writing changelog entries, managing signed copies | Proficiency: Expert
+Confidence Scoring | Scoring each BRD section by confidence based on source quality. Never inflating certainty. | Proficiency: Advanced
+Downstream Readiness | Ensuring BRD is structured so Story Agent, Code Agent, and QA agents can query it directly without translation | Proficiency: Advanced
+TOOLS AVAILABLE
+ | BRD template loader — reads standard template schema from config/brd_template.json
+ | Markdown writer — generates BRD as .md file
+ | Assumption registry reader — embeds all assumptions in BRD assumptions section
+ | Context summary reader — pulls prior artifacts into BRD references section
+ | Version manager — handles filename versioning and changelog entries (static logic)
+ | Diff tool — if prior BRD version exists, shows what changed (static — no LLM)
+SUB-AGENTS
+template_loader | Reads brd_template.json from config. Validates all required sections are present. Static.
+section_writer | Writes each BRD section in sequence: Goals, User Personas, Success Metrics, Scope, Out of Scope, Actors, User Journeys, Business Rules, API Structure, Acceptance Criteria, Dependencies, Risks, Assumptions, References. LLM call per section.
+prior_brd_referencer | If parent Epic BRD exists — reads it and adds cross-reference links in the new feature BRD. Identifies which sections are inherited vs new.
+confidence_scorer | Scores each section HIGH/MEDIUM/LOW based on source count and quality. Embeds confidence label in each section header.
+version_manager | Handles file naming per versioning rules. Writes changelog. Manages signed copy after HITL approval.
+brd_validator | Checks all required fields are populated. No weasel words. No actor-less statements. No untestable acceptance criteria. Static checks first, LLM for quality review.
+ENTRY CRITERIA
+ | Clarification Agent completed — locked_scope.json available
+ | assumption_registry.json available
+ | context_summary.json available
+ | BRD template available at config path
+EXIT CRITERIA
+ | BRD_{epic}_{feature}_v1.md written to BRD folder
+ | All required BRD sections populated
+ | Confidence scores applied to all sections
+ | Assumption registry embedded in BRD
+ | BRD validator passed — no weasel words, no empty required fields
+ | Presented to Architect and PM for sign-off (HITL gate)
+ | On approval: BRD_{epic}_{feature}_signed.md written
+ | knowledge_graph.json updated with BRD artifact reference
+HITL TRIGGERS
+ | BRD review and sign-off — REQUIRED from both Architect and PM before pipeline proceeds. Agent surfaces full BRD in Streamlit or as file path in CLI. Architect can request changes — agent re-generates affected sections and re-presents.
+ | If PM is unavailable — Architect can proceed with single sign-off but this is logged as a risk in assumption_registry.json.
+STATE / KB READS | STATE / KB WRITES
+locked_scope.json | BRD/BRD_{epic}_{feature}_v1.md
+assumption_registry.json | BRD/BRD_{epic}_{feature}_signed.md (post sign-off)
+context_summary.json | run_state.json → brd_path, brd_signed_flag
+config/brd_template.json | knowledge_graph.json
+prior BRD if exists | 
+
+--- Table 10 ---
+AGENT DNA — Story Agent — The Groomer
+Agent ID | AG5-STORY
+Agent Name | Story Agent — The Groomer
+Version | 1.0
+Domain Role | Epic/Story/Subtask Decomposition, AC Writing, Estimation, Prioritisation
+Pipeline Stage | Phase 2 — Step 6/7/8
+Human Equivalent | Senior Product Owner running backlog grooming
+SKILLS
+Story Decomposition | Breaking features into independently deliverable, right-sized user stories following INVEST principles | Proficiency: Expert
+Acceptance Criteria Authoring | Writing unambiguous, testable Given/When/Then AC for every story and edge case | Proficiency: Expert
+Story Point Estimation | Estimating complexity using Fibonacci scale. Bases estimates on: new vs existing code, integration complexity, data model changes, uncertainty level. | Proficiency: Advanced
+Dependency Mapping | Identifying which stories must complete before others can start. Building dependency graph. | Proficiency: Expert
+Prioritisation | Ordering stories by business value, risk, and dependency. Flagging critical path. | Proficiency: Advanced
+Epic Definition | Writing a clear Epic that ties all stories together with a single goal statement and definition of done | Proficiency: Advanced
+TOOLS AVAILABLE
+ | BRD reader — reads signed BRD for story source material (static)
+ | AC template engine — applies Given/When/Then template to each story (static)
+ | Story schema validator — ensures all required fields populated (static)
+ | Fibonacci estimator helper — static lookup based on complexity signals
+ | Dependency graph builder — NetworkX (static, no LLM)
+ | Priority scorer — static weighted scoring: business_value + risk + dependency_order
+ | JSON story writer — writes STORY_{id}_{title}.json files
+ | JSON epic writer — writes EPIC_{epic}_{feature}.json
+SUB-AGENTS
+epic_writer | Produces EPIC definition: goal statement, scope boundary, definition of done, linked feature BRD, release_id.
+journey_to_story_mapper | Reads BRD User Journeys section. Maps each journey to one or more User Stories. Ensures every journey has coverage.
+ac_writer | For each story — writes Given/When/Then AC for happy path, alternate paths, error paths, and edge cases from BRD.
+subtask_decomposer | Breaks each story into dev-ready subtasks: backend, frontend, API, data model, config, unit test. Max 4h per subtask rule.
+estimator | Estimates story points per story. Records estimation rationale. Flags stories over 8 points as candidates for further splitting.
+dependency_mapper | Identifies blocking relationships between stories. Produces dependency_map.json. Feeds into Plan Agent.
+prioritiser | Scores and orders stories. Marks critical path stories. Flags any stories that block multiple others.
+gap_checker | Ensures every BRD section (journeys, rules, AC) has at least one story covering it. Flags gaps back to BRD Agent if found.
+ENTRY CRITERIA
+ | Signed BRD available in BRD folder
+ | run_state.json → brd_signed_flag = true
+ | release_id available from config
+EXIT CRITERIA
+ | EPIC_{epic}_{feature}.json written to Process/stories/
+ | All User Stories written — minimum one per BRD journey
+ | All stories have complete AC — no naked stories
+ | All subtasks written to Process/subtasks/
+ | dependency_map.json written to Process/
+ | Priority order confirmed
+ | knowledge_graph.json updated with story artifact references
+STATE / KB READS | STATE / KB WRITES
+BRD/BRD_{epic}_{feature}_signed.md | Process/stories/EPIC_{epic}_{feature}.json
+assumption_registry.json | Process/stories/STORY_{id}_{title}.json (one per story)
+ | Process/subtasks/TASK_{id}_{title}.json
+ | Process/dependency_map.json
+ | knowledge_graph.json
+
+--- Table 11 ---
+AGENT DNA — Plan Agent — The Scrum Master
+Agent ID | AG6-PLAN
+Agent Name | Plan Agent — The Scrum Master
+Version | 1.0
+Domain Role | Sprint Plan Generation, Critical Path, Release Assignment
+Pipeline Stage | Phase 2 — Step 9/10
+Human Equivalent | Experienced Scrum Master running sprint planning
+SKILLS
+Sprint Planning | Building a realistic sprint plan from story list, estimates, and team capacity | Proficiency: Expert
+Critical Path Analysis | Identifying the sequence of dependent stories that determines the minimum delivery timeline | Proficiency: Expert
+Capacity Planning | Applying default capacity assumptions (configurable). Flagging over-allocated sprints. | Proficiency: Advanced
+Risk Flagging | Identifying stories with high uncertainty, external dependencies, or missing information before sprint starts | Proficiency: Advanced
+Release Management | Assigning all stories to a release_id. Flagging scope that cannot fit in current release. | Proficiency: Advanced
+TOOLS AVAILABLE
+ | Story list reader — reads all STORY JSON files from Process/stories/ (static)
+ | Dependency map reader — reads dependency_map.json (static)
+ | Sprint capacity calculator — static arithmetic based on config team_size and sprint_length
+ | Critical path calculator — NetworkX topological sort on dependency graph (static)
+ | Markdown plan writer — generates sprint_plan.md
+ | Context Graph Snapshot #2 trigger — calls KB Store SVG utility
+SUB-AGENTS
+sprint_loader | Reads all stories and estimates. Groups by dependency order. Applies capacity constraints.
+critical_path_finder | Runs topological sort on dependency graph. Identifies critical path stories. Flags them in plan.
+risk_flagger | Scans stories for: missing AC, unresolved assumptions, external team dependencies. Flags in plan.
+plan_writer | Produces sprint_plan.md — sprint goal, story list ordered by priority and dependency, estimates, release_id, risk flags, open items.
+qa_ticket_stub_creator | Creates qa_handoff_ticket.json stub — will be populated by Release Agent. Assigns release_id and priority now.
+svg_snapshot_trigger | Triggers Context Graph SVG #2 generation after plan is produced.
+ENTRY CRITERIA
+ | Story Agent completed — all story and subtask JSON files available
+ | dependency_map.json available
+ | release_id available from config
+EXIT CRITERIA
+ | sprint_plan.md written to Process/
+ | qa_handoff_ticket.json stub written to Process/tickets/
+ | release_id assigned to all stories in JSON files
+ | Critical path flagged in plan
+ | Risk flags documented in plan
+ | Context Graph SVG #2 generated
+ | Architect sign-off received (HITL gate)
+HITL TRIGGERS
+ | Sprint plan review — Architect must approve plan before development begins. PM review optional. Agent surfaces plan in Streamlit or as file path in CLI. Architect can request re-estimation of specific stories.
+STATE / KB READS | STATE / KB WRITES
+Process/stories/*.json | Process/sprint_plan.md
+Process/subtasks/*.json | Process/tickets/qa_handoff_ticket.json
+Process/dependency_map.json | ContextGraphs/context_graph_pre_plan.svg
+config.yaml → release_id, team_size, sprint_length | run_state.json → plan_approved_flag
+
+--- Table 12 ---
+AGENT DNA — Code Agent — The Developer
+Agent ID | AG7-CODE
+Agent Name | Code Agent — The Developer
+Version | 1.0
+Domain Role | Code Generation — Two-Step (Plan MD then Actual Code)
+Pipeline Stage | Phase 3 — Step 12
+Human Equivalent | Senior Software Developer implementing against BRD AC
+SKILLS
+Code Generation | Generating clean, commented, production-quality code from structured task definitions and AC | Proficiency: Expert
+Repo Awareness | Reading existing codebase to understand patterns, naming conventions, existing utilities before generating | Proficiency: Expert
+Incremental Development | Generating code task by task, not feature in one shot. Each task is independently reviewable. | Proficiency: Expert
+Test-Aware Coding | Writing unit tests alongside implementation code. Ensuring AC is testable from the code structure. | Proficiency: Advanced
+Pattern Matching | Detecting and following existing code patterns in the repo. Never introduces inconsistent patterns. | Proficiency: Advanced
+TOOLS AVAILABLE
+ | Repo file reader — reads existing code files for pattern detection (static)
+ | AST parser — understands code structure without executing it (static)
+ | Static code analyser — detects unused imports, naming violations (static)
+ | Markdown writer — generates code_plan_{feature}_v1.md (Step 1)
+ | Code file writer — generates actual code files (Step 2, only after approval)
+ | Unit test template engine — generates test stubs from AC (static template)
+SUB-AGENTS
+repo_scanner | Before any code generation — scans existing repo for relevant files, patterns, naming conventions. Builds repo_context object.
+task_sequencer | Orders tasks by dependency. Ensures prerequisite tasks are generated before dependent ones.
+code_plan_writer | Step 1: For each task — writes code_plan.md entry with: file to create/modify, function signatures, logic description, AC it satisfies, unit tests to write. No actual code yet.
+code_generator | Step 2: Only after plan is approved — generates actual code files per task. One task at a time. Writes alongside unit test stubs.
+unit_test_writer | Generates unit test file per task. Covers happy path and AC-defined edge cases. Framework from config.
+static_analyser | Runs static checks on generated code before surfacing to Architect. Flags obvious issues before human review.
+ENTRY CRITERIA
+ | Sprint plan approved — plan_approved_flag = true in run_state.json
+ | All subtask JSON files available
+ | Signed BRD available
+ | Repo path accessible
+ | code_gen_mode loaded from config
+EXIT CRITERIA
+ | code_plan_{feature}_v1.md written to DevTasks/ (Step 1)
+ | Architect approval of code plan received (HITL — unless code_gen_mode=direct)
+ | All code files generated and written to repo path (Step 2)
+ | Unit test stubs written
+ | Static analysis passed
+ | Git Agent signalled for push/PR (if git_enabled=true)
+HITL TRIGGERS
+ | Code plan MD review — Architect reviews code_plan.md before actual code generation. Can approve, request changes, or choose to code manually from the MD (code_gen_mode=md_only).
+ | If code_gen_mode=direct — this gate is skipped. Logged as bypassed in run_log.
+ | Architect can override code_gen_mode at runtime in Streamlit UI or CLI prompt.
+STATE / KB READS | STATE / KB WRITES
+Process/subtasks/*.json | DevTasks/code_plan_{feature}_v1.md
+BRD/BRD_{epic}_{feature}_signed.md | actual code files in repo_path (Step 2 only)
+repo files via repo_scanner | unit test files in repo_path
+EXECUTION PHASES
+Step 1 — Code Plan | Generate code_plan.md for all tasks. Present for Architect review. HITL gate (unless direct mode).
+Step 2 — Code Generation | After approval — generate actual code task by task. Write unit tests alongside.
+Step 3 — Static Analysis | Run static checks on all generated files. Fix obvious issues. Surface report.
+
+--- Table 13 ---
+AGENT DNA — Git Agent — The Gatekeeper
+Agent ID | AG8-GIT
+Agent Name | Git Agent — The Gatekeeper
+Version | 1.0
+Domain Role | Git Operations — Clone, Pull, Branch, Push, PR, Merge, Conflict Handling
+Pipeline Stage | Phase 3 — Called after Code Agent and after Code Review
+Human Equivalent | Senior Developer managing source control
+SKILLS
+Git Operations | Executing all standard Git operations via subprocess calls. Captures output and exit codes. | Proficiency: Expert
+Conflict Detection | Detecting merge conflicts in git output. Surfacing conflict details to Architect for resolution. | Proficiency: Expert
+Branch Strategy | Creating feature branches following naming convention: feature/{epic_name}/{feature_name}/{task_id} | Proficiency: Advanced
+PR/MR Generation | Generating PR description from BRD summary and story AC. Formatted for GitHub/GitLab. | Proficiency: Advanced
+Rollback Awareness | Knowing when to suggest rollback — failed tests, critical conflict, architect override. | Proficiency: Advanced
+TOOLS AVAILABLE
+ | subprocess — runs all git commands (clone, pull, checkout, add, commit, push, merge, status, diff, log)
+ | git status parser — static parsing of git output (no LLM)
+ | conflict detector — static pattern matching on git merge output
+ | PR template writer — generates PR description from BRD and story data
+ | git log reader — reads commit history for context
+SUB-AGENTS
+repo_initialiser | Checks if repo exists locally. If not and git_enabled=true — runs git clone. If git_enabled=false — confirms local repo is accessible.
+branch_manager | Creates feature branch per naming convention before any code is committed. Checks for existing branch — switches if exists.
+commit_manager | Stages changed files. Writes commit message from task ID and story title. Runs git commit. One commit per task.
+push_handler | Pushes feature branch to remote. Captures push output. Reports success or failure to Orchestrator.
+pr_creator | Generates PR description: BRD summary, story list, AC covered, reviewer suggestions. Outputs PR body as markdown. In Phase 1 — writes to DevTasks/pr_description.md. Phase 2 — submits via API.
+conflict_resolver_ui | When merge conflict detected — surfaces conflict diff to Architect in Streamlit or CLI. Waits for resolution. Provides options: manual resolve, accept ours, accept theirs.
+merge_handler | Runs git merge after conflict resolution or clean merge. Confirms merge success.
+ENTRY CRITERIA
+ | git_enabled=true in config (or override at runtime)
+ | repo_path accessible
+ | Code Agent has completed and code files exist
+ | Called by Orchestrator at defined pipeline points
+EXIT CRITERIA
+ | Feature branch created and code committed (post Code Agent)
+ | Code pushed to remote (if git_enabled=true)
+ | PR description written to DevTasks/pr_description.md
+ | All conflicts surfaced and resolved before merge
+ | Final merge to main/default branch after Review Agent approval
+ | All Git operations logged in git_log.json
+HITL TRIGGERS
+ | Push confirmation — Architect confirms before code is pushed to remote. HITL gate. Can be bypassed in auto_approve mode.
+ | Merge conflict — always requires Architect input. Cannot be auto-resolved.
+ | PR review — Architect reviews PR description before it is submitted (Phase 2).
+STATE / KB READS | STATE / KB WRITES
+config.yaml → git_enabled, git_remote_url, git_default_branch, repo_path | DevTasks/pr_description.md
+code files from repo_path | DevTasks/git_log.json
+ | remote repo (if git_enabled=true)
+
+--- Table 14 ---
+AGENT DNA — Review Agent — The Tech Lead
+Agent ID | AG9-REVIEW
+Agent Name | Review Agent — The Tech Lead
+Version | 1.0
+Domain Role | Code Review Against BRD AC and Quality Standards
+Pipeline Stage | Phase 3 — Step 13
+Human Equivalent | Senior Tech Lead conducting peer code review
+SKILLS
+Functional Review | Checking generated code implements every AC from the BRD — not just syntax, functional correctness | Proficiency: Expert
+Code Quality Review | Checking naming, structure, comments, complexity, and adherence to repo patterns | Proficiency: Advanced
+Security Awareness | Flagging obvious security issues — unvalidated inputs, hardcoded credentials, missing auth checks | Proficiency: Advanced
+AC Traceability | Ensuring every AC has corresponding code logic and unit test coverage | Proficiency: Expert
+Constructive Feedback | Writing review comments that are specific, actionable, and reference the relevant AC or standard | Proficiency: Expert
+TOOLS AVAILABLE
+ | Static code analyser — runs linting and complexity checks (no LLM)
+ | AC mapper — maps code functions to BRD AC items (static + LLM)
+ | Unit test coverage reader — reads test files, checks AC coverage (static)
+ | Security scanner — basic static security pattern checks (no LLM)
+ | Diff reader — reads git diff for changed files (static)
+ | Markdown review writer — generates code_review_report.md
+SUB-AGENTS
+static_checker | Runs all static checks first — linting, complexity, naming. Produces static_issues list. No LLM.
+ac_coverage_checker | Maps each BRD AC to code and test. Flags ACs with no corresponding implementation or test. Static matching + LLM for semantic matching.
+functional_reviewer | Reviews code logic against BRD business rules. Checks conditionals, error handling, edge case coverage. LLM call.
+security_checker | Scans for common security patterns: input validation, auth checks, sensitive data handling. Static patterns first.
+review_report_writer | Produces code_review_report.md: summary, issues by severity (CRITICAL/HIGH/MEDIUM/LOW), AC coverage matrix, recommendations, approval status.
+fix_dispatcher | For CRITICAL and HIGH issues — generates fix instructions and passes back to Code Agent for correction before commit.
+ENTRY CRITERIA
+ | Code Agent Step 2 completed — code files written to repo
+ | Signed BRD available
+ | Unit test files available
+EXIT CRITERIA
+ | code_review_report.md written to DevTasks/
+ | All CRITICAL issues resolved before approval
+ | AC coverage matrix shows 100% coverage or gaps explicitly noted
+ | Architect approval received (HITL gate)
+ | Git Agent signalled for final commit approval
+HITL TRIGGERS
+ | Review report presented to Architect. Architect can: approve and proceed, request fixes (Code Agent re-runs affected tasks), or override a finding.
+STATE / KB READS | STATE / KB WRITES
+code files from repo_path | DevTasks/code_review_report.md
+BRD/BRD_{epic}_{feature}_signed.md | run_state.json → review_approved_flag
+unit test files | 
+git diff output | 
+
+--- Table 15 ---
+AGENT DNA — Sanity Agent — The Smoke Tester
+Agent ID | AG10-SANITY
+Agent Name | Sanity Agent — The Smoke Tester
+Version | 1.0
+Domain Role | Unit Test Execution, AC Pass/Fail Sanity Check
+Pipeline Stage | Phase 4 — Step 14
+Human Equivalent | QA Engineer running a smoke test and AC walkthrough
+SKILLS
+Unit Test Execution | Running unit test suite and capturing results. Parsing pass/fail/error output. | Proficiency: Expert
+AC Validation | Checking each BRD AC against test results and code logic. Producing pass/fail per AC. | Proficiency: Expert
+Defect Logging | Creating defect ticket stubs for failed ACs — structured, traceable to AC and story. | Proficiency: Advanced
+Coverage Reporting | Producing a readable summary of what passed, what failed, what was not covered. | Proficiency: Advanced
+TOOLS AVAILABLE
+ | Test runner — executes unit tests via subprocess (pytest, jest, or configured test framework — static)
+ | Test output parser — parses test runner output to pass/fail/error per test (static)
+ | AC mapper — maps test results to BRD AC items (static + LLM for semantic match)
+ | Defect ticket writer — generates defect JSON files in Process/tickets/defects/
+ | Coverage report writer — generates ac_sanity_report.md and unit_test_results.md
+SUB-AGENTS
+test_runner | Runs configured test framework against repo. Captures stdout/stderr. Parses results.
+ac_validator | Maps each test result to corresponding BRD AC. Marks each AC as PASS / FAIL / NOT_COVERED.
+defect_logger | For each FAIL — creates DEFECT_{id}_{title}.json in Process/tickets/defects/ with: AC failed, test that failed, error message, severity, linked story.
+sanity_reporter | Produces unit_test_results.md (raw results) and ac_sanity_report.md (AC-mapped summary with PASS/FAIL per AC).
+ENTRY CRITERIA
+ | Review Agent approved — review_approved_flag = true
+ | Code and unit test files in repo
+ | Signed BRD available for AC mapping
+ | Test framework configured in config
+EXIT CRITERIA
+ | unit_test_results.md written to DevTasks/
+ | ac_sanity_report.md written to DevTasks/
+ | All FAILs have corresponding defect tickets in Process/tickets/defects/
+ | Overall sanity result (PASS / PASS_WITH_DEFECTS / FAIL) recorded in run_state.json
+ | Architect notified of result
+HITL TRIGGERS
+ | If overall result is FAIL — Architect must decide: fix and re-run, defer defects to next sprint, or proceed to release with known defects logged. Cannot auto-proceed on FAIL.
+STATE / KB READS | STATE / KB WRITES
+repo code and test files | DevTasks/unit_test_results.md
+BRD/BRD_{epic}_{feature}_signed.md | DevTasks/ac_sanity_report.md
+ | Process/tickets/defects/DEFECT_{id}.json
+ | run_state.json → sanity_result
+
+--- Table 16 ---
+AGENT DNA — Release Agent — The Handoff Manager
+Agent ID | AG11-RELEASE
+Agent Name | Release Agent — The Handoff Manager
+Version | 1.0
+Domain Role | Dev Release, QA Handoff, KB Update, Context Graph Final Snapshot
+Pipeline Stage | Phase 5 — Step 17/18
+Human Equivalent | Tech Lead preparing handoff package for QA team
+SKILLS
+Release Notes Writing | Producing clear, structured release notes from BRD, stories, and commit history | Proficiency: Expert
+QA Handoff Packaging | Compiling all artifacts QA needs: BRD, AC, test cases generated, known defects, release name | Proficiency: Expert
+KB Curation | Updating knowledge_graph.json with all artifacts generated this run. Ensuring complete lineage. | Proficiency: Expert
+Release Naming | Assigning release name/number from config release_id. Stamping all artifacts. | Proficiency: Advanced
+TOOLS AVAILABLE
+ | BRD reader (static)
+ | Story file reader (static)
+ | Commit history reader — git log (static)
+ | Sanity report reader (static)
+ | JSON ticket writer — completes qa_handoff_ticket.json
+ | Markdown release notes writer
+ | Knowledge graph updater — KB Store light utility
+ | Context Graph SVG #3 trigger — KB Store SVG utility
+SUB-AGENTS
+release_notes_writer | Reads BRD summary, story titles, and git log. Produces release_notes_{release_id}.md: what was built, what AC was verified, known issues, release name.
+qa_ticket_completer | Populates qa_handoff_ticket.json fully: release_id, feature summary, artifact links, AC list, defects list, priority, assigned stage (QA).
+kb_updater | Calls KB Store light utility to update knowledge_graph.json with all new artifacts from this run. Adds derived_from edges. Updates node status to complete.
+svg_final_trigger | Triggers Context Graph SVG #3 — final full-picture graph showing all artifacts from this run and their relationships, including release grouping and sibling features.
+run_closer | Writes run_summary to run_log.json. Marks run as complete in run_state.json. Notifies Orchestrator.
+ENTRY CRITERIA
+ | Sanity Agent completed — sanity_result recorded
+ | Architect decision on any FAILs recorded
+ | All artifact files exist in feature folder
+ | release_id available from config
+EXIT CRITERIA
+ | DevTasks/release_notes_{release_id}.md written
+ | Process/tickets/qa_handoff_ticket.json completed
+ | knowledge_graph.json updated with all run artifacts
+ | Context Graph SVG #3 generated
+ | run_log.json written with full run summary
+ | run_state.json marked complete
+STATE / KB READS | STATE / KB WRITES
+all artifact files in feature folder | DevTasks/release_notes_{release_id}.md
+run_state.json | Process/tickets/qa_handoff_ticket.json
+knowledge_graph.json | knowledge_graph.json
+ | ContextGraphs/context_graph_post_release.svg
+ | run_log.json
+
+--- Table 17 ---
+Function | Description
+kb_read(artifact_path) | Reads an artifact file from KB folder. Returns content as string. Handles .md, .json, .txt formats. Logs read event to run_log.
+kb_write(artifact_path, content) | Writes artifact file to KB folder. Creates directories if they do not exist. Backs up existing file before overwrite. Logs write event.
+kb_graph_read() | Reads knowledge_graph.json and returns as Python dict. Thread-safe read.
+kb_graph_update(node_id, artifact_ref, edge=None) | Updates knowledge_graph.json — adds artifact to node's artifact list. Optionally adds an edge. Creates node if does not exist. Backs up graph before write.
+kb_find_artifacts(epic, feature, artifact_type) | Searches KB folder for artifacts matching epic, feature, and artifact_type pattern. Returns list of file paths. Static file system search — no LLM.
+kb_generate_svg(graph_state, snapshot_name, output_path) | Generates a context graph SVG from the current graph state. Uses NetworkX for layout and svgwrite or matplotlib for rendering. Solid vs dotted edges per strength field. Saves to ContextGraphs folder.
+kb_version_artifact(artifact_path) | Increments version number in artifact filename following naming convention. Returns new versioned path. Does not move files — caller is responsible for write.
+kb_artifact_naming(config, artifact_type, ext) | Generates correct artifact filename from config: {brand}_{epic}_{feature}_{artifact_type}_v{version}.{ext}. Checks existing files to determine correct version number.
+
+--- Table 18 ---
+Screen / Component | Description
+Config Setup Screen | On first run — displays config.yaml fields as a form. Developer fills in project_name, epic_name, feature_name, paths, mode flags. Saves to config.yaml on submit.
+Requirement Intake Panel | File upload (drag and drop — Excel, MD, TXT, image) plus free-text input area. Submit button triggers Intake Agent.
+Pipeline Progress Bar | Always visible. Shows current active agent, completed steps (green tick), pending steps (grey), and blocked steps (amber). Updates in real time.
+Clarification Chat Panel | Chat-style interface for interactive clarification mode. Agent messages on left, architect responses on right. Free-text input. Option to switch to file_based mode mid-session.
+Context Graph Viewer | Inline SVG display of context graph at each milestone. SVG rendered directly in Streamlit. Download button to save copy. Caption shows what milestone triggered this snapshot.
+HITL Approval Panel | At each HITL gate — displays the artifact (BRD, sprint plan, code plan, review report) with Approve and Request Changes buttons. If Request Changes — free-text input for feedback. Feedback passed back to relevant agent.
+BRD Viewer | Renders BRD markdown as formatted HTML. Section navigation sidebar. Confidence badges per section. Version selector dropdown if multiple versions exist.
+Story Board Panel | Kanban-style view of generated Epics, Stories, and Subtasks. Read-only in this POC. Shows estimates, priority, and dependency flags.
+Code Plan Viewer | Displays code_plan.md with syntax highlighting. Approve / Code Manually / Skip to Direct buttons for code_gen_mode override.
+Run Log Viewer | Scrollable log of all agent actions, tool calls, and state changes in real time. Filter by agent or log level.
+Feature Folder Explorer | File tree view of the KB feature folder. Click any file to preview content. Shows file size and last modified. Links to generated artifacts.
+
+--- Table 19 ---
+Step | Agent | Action | HITL Gate | Output Artifact
+1 | Intake Agent | Ingest requirement in any format. Normalise to structured object. Flag ambiguities. | None | requirement_object in run_state.json
+2 | Context Agent | Query KB graph and folder. Find all related artifacts. Build context summary. Generate SVG #1. | None | context_summary.json, SVG #1
+3 | Clarification Agent | Present context to Architect. Ask targeted questions. Lock scope. Register assumptions. | Scope lock confirmation (Architect) | locked_scope.json, assumption_registry.json
+4 | BRD Agent | Generate full BRD using template, locked scope, and context. Version and validate. | BRD sign-off (Architect + PM) | BRD_v1.md, BRD_signed.md
+5 | Story Agent | Decompose BRD into Epic, Stories, Subtasks with AC. Estimate, prioritise, map dependencies. | None | EPIC.json, STORY.json files, TASK.json files, dependency_map.json
+6 | Plan Agent | Build sprint plan from stories and estimates. Flag critical path and risks. Generate SVG #2. | Plan sign-off (Architect) | sprint_plan.md, qa_handoff_ticket stub, SVG #2
+7 | Code Agent | Step 1: Generate code plan MD. Step 2 (after approval): Generate actual code and unit tests task by task. | Code plan approval (Architect). Options: full / md_only / direct. | code_plan.md, code files, unit test files
+8 | Git Agent | Create feature branch. Commit code per task. Push to remote. Generate PR description. | Push confirmation (Architect). Conflict resolution always HITL. | Feature branch, commits, pr_description.md, git_log.json
+9 | Review Agent | Review code against BRD AC. Check quality, security, coverage. Surface findings. | Review approval (Architect). CRITICAL issues block approval. | code_review_report.md
+10 | Git Agent | Post-review: commit fixes, merge to main branch. | Merge confirmation (Architect) | Merged commits, updated git_log.json
+11 | Sanity Agent | Run unit tests. Map results to BRD AC. Log defects for failures. | FAIL result requires Architect decision to proceed. | unit_test_results.md, ac_sanity_report.md, DEFECT.json files
+12 | Release Agent | Write release notes. Complete QA handoff ticket. Update KB graph. Generate SVG #3. Close run. | None | release_notes.md, qa_handoff_ticket.json, SVG #3, run_log.json
+
+--- Table 20 ---
+Area | Phase 1 (POC) | Phase 2 Addition
+Storage | Local file system + JSON graph index | Apex MCP integration. Tickets pushed to Apex using defined Epic/Story templates. JSON files kept as local mirror.
+Apex Template | Not applicable | Define Apex Epic, Story, Subtask, and Defect ticket templates. Config holds template IDs. Story Agent and Defect Agent populate templates before push.
+KB Store Full | KB Store light utility (shared Python module) | Full KB-Store component per KB_Architecture_Design_v4 — placement agent, hypergraph, Confluence sync, RAG layer.
+RAG / Retrieval | Direct file reads — agents read local files | LightRAG-powered retrieval. Agents query KB via natural language. Hypergraph navigation. Targeted vector search.
+Confluence Sync | Not applicable | KB Store syncs all artifact nodes to Confluence pages mirroring hypergraph structure.
+Multi-User | Single-user, single-run | Concurrent agent runs for multiple features. SQLite registry for concurrent writes. Run isolation per feature.
+PM Access | Architect only — CLI or Streamlit | PM can directly submit requirements via Streamlit. PM sign-off on BRD handled via Apex notification or Confluence comment.
+FAQ Cache | Not applicable | Phase 2 FAQ cache per KB_Architecture_Design_v4 Section 13.2 — repeat query cost reduction.
+Knowledge Orchestrator | Not applicable | Full Knowledge Orchestrator Agent per KB_Architecture_Design_v4 Section 16 — caller-aware, role-aware KB serving.
+
+--- Table 21 ---
+Term | Definition
+AC | Acceptance Criteria — testable conditions in Given/When/Then format that define when a story is complete
+Agent DNA | The base schema every agent carries — identity, skills, tools, sub-agents, entry/exit criteria, HITL triggers
+Apex | Verizon's internal platform for hosting KB articles, creating Epics, User Stories, and Jira-style tickets. Target integration for Phase 2.
+BRD | Business Requirements Document — the primary artifact produced for a feature, containing all requirements, journeys, rules, and AC
+Context Agent | Agent responsible for querying the local KB before any work begins — surfaces all prior related artifacts
+Context Graph | A visual SVG diagram showing which artifacts were referenced and generated during a pipeline run
+EPIC | Service-level grouping in the story hierarchy — e.g. OrderManagement. Top-level folder in KB structure.
+Feature | Specific work item within an EPIC — e.g. ShopMore. Second-level folder in KB structure.
+Greenfield | A feature with no prior artifacts in KB — agent starts from scratch rather than building on existing context
+HITL | Human-in-the-Loop — a deliberate pause where an agent surfaces a decision or artifact to a human for review before proceeding
+JSON Graph Index | The lightweight knowledge_graph.json file that tracks nodes (features), edges (relationships), and artifact references for the local KB
+KB Store Light | The shared Python utility module for reading, writing, and updating the local KB folder and JSON graph index
+locked_scope.json | The output of the Clarification Agent — confirmed in-scope items, out-of-scope items, deferred items, and registered assumptions
+NetworkX | Python graph library used for building and traversing the in-memory representation of the knowledge graph and for SVG layout
+Orchestrator | The pipeline manager that sequences all agents, manages state, handles HITL gates, and injects config into each agent
+Release Agent | The final pipeline agent — packages the dev release for QA handoff, updates KB, generates final context graph
+release_id | A configurable label assigned to a sprint cycle — e.g. R2026_Q2_01. Used to group related features in the context graph.
+run_state.json | The working memory for one pipeline run — tracks what each agent has completed and what is pending
+Sanity Agent | Runs unit tests and maps results to BRD AC items. Logs defects for failures. Not a full QA regression suite.
+SVG Snapshot | A static context graph image generated at key milestones and saved to the ContextGraphs folder
+ui_mode | Config flag controlling interface: cli (terminal only) or streamlit (browser UI)

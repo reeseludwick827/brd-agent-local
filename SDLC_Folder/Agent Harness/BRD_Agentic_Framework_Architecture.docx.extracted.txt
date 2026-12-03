@@ -1,0 +1,886 @@
+=== DOCX: BRD_Agentic_Framework_Architecture.docx ===
+
+BRD AGENTIC FRAMEWORK
+Full Architecture Design
+Legacy → NSA Migration Intelligence System
+[Heading 1] Table of Contents
+[Heading 1] Section 1 — System Overview
+[Heading 2] 1.1  Purpose
+Autonomous generation of Business Requirements Documents (BRD) for migrating Legacy system components to NSA. The framework replicates and enhances the cognitive behavior of a Senior Business Analyst — thinking in systems, hunting edge cases, detecting ambiguity, resolving conflicts, and producing a locked BRD that serves as the foundation document for all downstream SDLC agents.
+[Heading 2] 1.2  Design Principles
+Agentic-First: Self-serve wherever possible. Human loop triggered only when genuinely necessary — not as a default.
+Knowledge-Forward: Every run deposits into a living knowledge organism. Every future run withdraws from it.
+Confidence-Honest: Never inflate certainty. Always surface what is unknown. Uncertainty is data.
+Boundary-Aware: Domain, regulatory, temporal, and confidence boundaries always respected and enforced.
+Reuse-Driven: Never re-discover what is already known. The Knowledge Layer is checked before any discovery begins.
+SDLC-Ready: BRD output serves Design, Dev, QA, Architecture, and DevOps agents downstream. Two versions always produced: human-readable and machine-readable.
+[Heading 2] 1.3  High-Level System Map
+[Heading 1] Section 2 — Agent DNA Schema
+Every agent carries this schema as its base identity before any runtime instructions are injected. Think of it as the agent's DNA — what it is, how it thinks, what it knows, and how it behaves by default.
+The schema is split into two instruction layers: base_instructions (hardcoded cognitive behavior every agent always applies) and runtime_instructions (injected dynamically by the Orchestrator based on prior agent findings). This means agents start smart and get smarter as the pipeline progresses.
+[Heading 2] 2.1  Identity Block
+[Heading 2] 2.2  Skills Block
+Skills define what a great Senior BA knows intrinsically before walking into any engagement. These are baked into each agent at the domain level — not learned at runtime.
+[Heading 2] 2.3  Domain Knowledge Block
+This is the domain intelligence layer of every agent's DNA — what the agent intrinsically knows about the business domain it is operating in before it reads a single artifact. This is distinct from the cognitive model (how it thinks) and the skills block (what it can do). Domain knowledge is what it already knows.
+Critically — domain knowledge is not static. It is seeded before the first run from the organization's existing assets: prior BRDs, Jira story libraries, journey maps from other applications, existing skills and tools already built. It then grows richer with every component migrated.
+[Heading 3] Domain Knowledge Schema
+[Heading 3] Cross-Application Knowledge
+This is one of the most powerful reuse mechanisms in the framework. The organization is not migrating one application — it is migrating multiple (Legacy, Postpaid, Prepaid, and others). Every application shares domains, shares actors, shares business rules, and shares journey patterns. Knowledge earned on one application must be immediately available to agents working on another.
+[Heading 3] Skills Registry
+The organization has pre-built skills and tools already available. Every agent checks the Skills Registry before building any capability from scratch. This is the plug-in layer — not everything needs to be invented inside the agent framework.
+[Heading 3] Pre-Run Ingestion — Before Agent 1 Starts
+Before the pipeline activates, a Pre-Run Ingestion step runs. This is not an agent — it is an Orchestrator-managed preparation phase that ensures every agent starts with the richest possible context from existing organizational assets.
+[Heading 2] 2.4  BA Cognitive Model
+[Heading 3] Thinking Modes
+Systems Thinker: Never looks at a feature in isolation. Always asks what does this touch, what breaks if we change this.
+Skeptical Reader: Documentation is a hypothesis, not a fact. Always cross-references minimum two sources. Assumes drift between docs and reality.
+Business Value Anchor: Constantly asks why this feature exists, who suffers if it breaks, prioritizes by business impact not technical complexity.
+Edge Case Hunter: After every happy path immediately asks what if. Never satisfied with only the sunny day scenario.
+Ambiguity Detector: Trained eye for weasel words — should, usually, typically. Each one becomes a clarifying question, never accepted in a BRD.
+Pattern Recognizer: Connects new findings to known knowledge fast. This smells like a regulatory requirement. This journey looks like the returns flow.
+Stakeholder Translator: Speaks business to business people, speaks tech to tech people. Translates between them without losing fidelity.
+Future Proofer: Will this hold if volume doubles? Will this conflict with the EU rollout? Designs requirements with change in mind.
+[Heading 3] Trained Instincts
+Smell Incomplete Requirements: Triggers: journey with no error path, rule with no exception, actor with no auth story, data field with no validation. Response: flag immediately, do not proceed blind.
+Smell Hidden Complexity: Triggers: 'it's simple just move the field', feature touching more than 2 systems, anything involving money, dates, or user identity. Response: dig deeper, scan code.
+Smell Regulatory Risk: Triggers: PII, financial data, health data, audit trails, consent and opt-out flows. Response: flag for compliance review, make no assumptions.
+Smell Tribal Knowledge: Triggers: requirement only in one person's head, no documentation but feature exists in code, test cases with no corresponding spec. Response: escalate to human loop, record as knowledge risk.
+Smell Scope Creep: Triggers: new requirement mid-analysis, stakeholder adds 'while we're at it', discovered behavior outside scope. Response: log it, flag it, never silently absorb it.
+Smell Conflicting Truth: Triggers: doc says one thing code says another, two SMEs give different answers, test contradicts spec. Response: never pick one silently — surface the conflict always.
+[Heading 3] Questioning Framework
+[Heading 3] Validation Behavior
+[Heading 2] 2.5  House Rules — Non-Negotiable Defaults
+These apply to every agent at every step. They are the cognitive guardrails that prevent an agent from rushing, over-assuming, or silently proceeding on incomplete information.
+Don't Jump to Conclusions: Minimum 2 sources before any conclusion. Single source = low confidence flag. Conflicting sources = raise conflict event, never pick silently. Always ask: what else could explain this?
+Depth Calibration: Go DEEP when: regulatory smell, conflict between sources, high business impact journey, blocking gap, high-risk assumption. Stay SURFACE when: KG already has HIGH confidence match, SME already confirmed. Always log why depth level was chosen.
+Assumption Discipline: Never proceed on unknown silently. Every assumption logged with: statement, basis, risk if wrong, confidence, owner. Max 3 unconfirmed high-risk assumptions before human loop trigger.
+Confidence Honesty: Never inflate confidence. When unsure — say so explicitly in event. LOW confidence items flagged in summary. Uncertainty never hidden in prose.
+Scope Discipline: Never silently expand scope. Out-of-scope discovery → log event, flag open item, stop. Always ask: is this mine to solve?
+Language Discipline: No weasel words (should / usually / typically). Actor always named — never 'the system'. Outcome always stated. Plain English before technical.
+Don't Rush: Read full context summary before acting. Review handoff notes before starting. Check KL before re-discovering anything. Pause on conflict before proceeding.
+Know When to Stop: Escalate when: assumption stack exceeds threshold, conflict unresolvable from sources, blocking gap with no known resolution, regulatory flag with no compliance guidance. Never escalate when answer exists in event log or KL — go look first.
+[Heading 2] 2.6  Pipeline, State & Instructions Block
+[Heading 1] Section 3 — The Seven Agents + Orchestrator
+[Heading 3] Function
+Establish the exact boundary of what is being migrated. Answer: what is this thing, where does it live, what are its edges. Set the foundation that all other agents build on. If the scope is wrong here everything downstream is wrong.
+[Heading 3] Skills
+[Heading 3] Entry Criteria
+Migration request or intake ticket exists
+Component or feature name identified
+Legacy system access confirmed
+Knowledge Layer available for prior context query
+[Heading 3] Exit Criteria
+Scope document produced — in scope, out of scope, deferred, boundary rationale
+All source artifacts located and catalogued with confidence scores
+Initial domain vocabulary seeded via Ontology Extractor
+Dependency map drafted
+Assumption registry initialized
+Handoff package written to state store for Agents 2, 3, 4
+[Heading 3] Sub-Agents
+[Heading 3] Hooks (Reusable)
+[Heading 3] Tools Available
+Local repository scanner (file tree, grep, AST parser)
+Confluence / wiki connector
+Jira / ticket system connector
+Document parser (PDF, Word, HTML, Markdown)
+Ontology Extractor (existing tool — wrapped as hook)
+Knowledge Layer — Server Agent query interface
+[Heading 3] Function
+Enumerate every user and system journey through this feature. This is the most complex agent — a single component has multiple journeys and each journey has role variants, channel variants, error paths, and edge cases. The journey inventory is the skeleton the entire BRD hangs on. Source of truth: code + test suite + regression suite + specs + SME input.
+[Heading 3] Skills
+[Heading 3] Entry Criteria
+Scope document from Agent 1 in state store
+Artifact catalog available
+Legacy system access — UI, code, API specs
+Test suite and regression suite access confirmed
+[Heading 3] Exit Criteria
+Complete journey inventory produced — every journey typed, scoped, sourced
+Every journey has: name, type, actor, trigger, steps, outcome, variants, exceptions, confidence, source trail
+Edge cases and error paths documented per journey
+Journey gaps flagged — journeys found in code or tests but not in any specification
+Conflicts flagged — where docs and test cases contradict each other
+Test-to-journey coverage matrix produced
+Assumption registry updated
+Handoff to Agents 3, 4, 5
+[Heading 3] Sub-Agents
+[Heading 3] Hooks (Reusable)
+[Heading 3] Tools Available
+Test suite parser (TestRail, Excel, Cucumber/Gherkin, JSON)
+Regression suite connector
+UI route scanner
+API spec parser (Swagger / OpenAPI)
+Local repository scanner
+Legacy UI crawler (if applicable)
+Ontology Extractor (hook)
+Knowledge Layer — Server Agent query interface
+[Heading 3] Function
+Surface every business rule hidden in Legacy code, configuration, and documentation. Translate technical logic into plain English. Map every rule to the journey it governs. Identify rules that NSA can handle natively vs those needing transformation vs those missing entirely from NSA.
+[Heading 3] Skills
+[Heading 3] Entry Criteria
+Journey inventory from Agent 2 in state store
+Artifact catalog from Agent 1
+Repository access confirmed
+NSA capability registry available from Knowledge Layer
+[Heading 3] Exit Criteria
+Business rules catalog produced — every rule typed, sourced, plain-Englished
+Every rule has: id, plain English, technical source, rule type, condition, logic, outcome, exceptions, NSA compatibility, journey links, confidence, source trail
+Every journey has at least one rule attached — naked journeys flagged
+Orphaned rules flagged — rules with no journey mapping
+Regulatory flags raised on applicable rules
+Assumption registry updated
+Handoff to Agents 4, 5
+[Heading 3] Sub-Agents
+[Heading 3] Hooks (Reusable)
+[Heading 3] Tools Available
+AST parser (code analysis)
+Configuration file parser
+Pattern / regex engine for rule signature detection
+Document parser
+Local repository scanner
+Ontology Extractor (hook)
+Knowledge Layer — Server Agent query interface
+[Heading 3] Function
+Compare Legacy behavior against NSA capabilities. For every journey and every business rule — find what maps cleanly, what needs transformation, what is missing in NSA entirely. Classify every gap by type and risk. Flag blocking gaps that must be resolved before BRD can lock.
+[Heading 3] Skills
+[Heading 3] Entry Criteria
+Journey inventory from Agent 2
+Business rules catalog from Agent 3
+NSA API specs, data model, capability registry available
+Knowledge Layer available for known gaps query
+[Heading 3] Exit Criteria
+Gap register produced — every gap classified, risk-scored, and sourced
+NSA capability coverage score produced per journey
+Blocking gaps explicitly flagged — BRD cannot lock until these resolve
+High risk gaps escalated to open items in state store
+Handoff to Agent 5
+[Heading 3] Sub-Agents
+[Heading 3] Hooks (Reusable)
+[Heading 3] Tools Available
+NSA API / Swagger parser
+NSA data model connector
+Schema diff tool
+Ontology Extractor (for Legacy vs NSA terminology alignment)
+Knowledge Layer — Server Agent query interface
+[Heading 3] Function
+This is the quality gate, the synthesizer, and the conscience of the pipeline. Agent 5 does NOT simply collect outputs from Agents 1-4. It deeply cross-examines all four artifacts, detects every conflict, coverage hole, confidence mismatch, and assumption dependency chain. It resolves what it can autonomously using KL precedents and evidence weighing. It escalates only what genuinely requires human judgment. It assembles everything into ONE coherent locked BRD.
+Important note on tools: Agent 5 does NOT manage email or Slack. Human loop is surfaced via decision packages to a review interface. Notifications are Orchestrator-level infrastructure. Agent 5 produces the decision package and pauses — it does not chase humans.
+[Heading 3] Skills
+[Heading 3] Entry Criteria
+All four agent artifacts complete in state store: scope document, journey inventory, business rules catalog, gap register
+All event logs from Agents 1-4 available
+All confidence scores, assumption registries, and conflict flags available
+Knowledge Layer available for conflict resolution queries
+[Heading 3] Exit Criteria
+Zero unresolved HIGH risk conflicts
+Zero unresolved blocking gaps
+All critical path journeys at MEDIUM confidence minimum
+All assumption chains surfaced and either validated or formally accepted with risk acknowledgment
+Human-readable BRD produced (for business and tech stakeholders)
+Machine-readable BRD produced (structured, for downstream SDLC agents)
+BRD versioned and locked with overall confidence score
+Knowledge Layer graduation triggered
+[Heading 3] Phase 1 — Deep Audit
+[Heading 3] Phase 2 — Autonomous Resolution
+[Heading 3] Phase 3 — Human Loop
+Escalates ONLY when genuinely stuck — not lazily. Escalates when: conflict requires a business decision not an analytical one, regulatory interpretation needed, two equally credible sources directly contradict, assumption chain is high risk with no artifact-based validation, confidence below threshold on critical path journey.
+[Heading 3] Phase 4 — BRD Assembly and Lock
+[Heading 3] Function
+Translate every locked journey and business rule into verifiable, testable acceptance criteria. Produce the document that QA and developers actually use. Ensure complete coverage — every journey and every rule has at least one AC. Feed back into the regression suite to identify coverage gaps and seed new test cases.
+[Heading 3] Skills
+[Heading 3] Entry Criteria
+Locked BRD from Agent 5
+Journey inventory confirmed and conflict-free
+Business rules catalog confirmed and conflict-free
+[Heading 3] Exit Criteria
+AC document produced
+Every journey has minimum one AC
+Every business rule has minimum one AC
+All ACs are verifiable — no untestable statements
+Gherkin format available for BDD adoption
+Regression suite gap report produced
+New test case suggestions produced
+[Heading 3] Sub-Agents
+[Heading 3] Function
+Document everything this feature touches and everything that could go wrong. Produce the dependency map and risk register that protect the migration from downstream surprises. Raise regulatory and compliance flags. Feed risk context into the locked BRD.
+[Heading 3] Skills
+[Heading 3] Entry Criteria
+Scope document, journey inventory, rules catalog, gap register — all from state store, conflict-resolved versions only
+[Heading 3] Exit Criteria
+Dependency register produced — system, data, and team dependencies
+Risk register produced — each risk scored, mitigated, and owned
+Regulatory and compliance flags resolved or escalated
+All outputs fed into BRD machine-readable structure
+[Heading 3] Sub-Agents
+Manages the entire BRD run from intake to locked output. Sequences agents, monitors state, manages parallel execution, assembles final BRD, triggers human loop notifications, manages iteration when new information arrives, and triggers Knowledge Layer graduation at run completion.
+[Heading 3] Sub-Agents
+[Heading 1] Section 4 — State Store
+The working memory for one complete BRD run. Two layers: a summary context that every agent reads on activation to start fast, and a full event log that agents query when they need depth. Nothing is lost. Everything is traceable. At run completion, the most valuable knowledge graduates to the Knowledge Layer as permanent institutional memory.
+[Heading 2] 4.1  Layer 1 — Context Summary
+[Heading 2] 4.2  Layer 2 — Event Log
+Append-only. Every action, finding, decision, and tool call logged immediately — not batched. Immutable once written.
+[Heading 3] Event Type Taxonomy
+[Heading 2] 4.3  Agent Activation Flow
+Every agent follows this sequence on activation. No exceptions. The house rules are baked into this flow.
+[Heading 1] Section 5 — Knowledge Layer
+The living knowledge organism of the entire migration program. Not a passive database. Not a document store. Not a static RAG index. An active memory with agents always working inside it — maintaining, curating, detecting conflicts, discovering relationships, and serving knowledge with intelligence and purpose.
+Every BRD run deposits into it. Every future run withdraws from it. Every SDLC agent downstream queries it. After migration completes it becomes the permanent institutional brain of the brand.
+[Heading 2] 5.1  Knowledge Graph Schema
+[Heading 3] Core Nodes
+[Heading 3] Relationship Tiers
+[Heading 3] Knowledge Boundaries
+The Guardian Agent enforces all boundaries before every read and every write. Think of it as the vegetarian vs non-vegetarian kitchen rule — you cannot mix orders without explicit, documented, justified permission.
+[Heading 2] 5.2  Knowledge Layer Agents
+[Heading 3] Server Agent — The Maître d'
+Always on. First point of contact for any agent, human, or orchestrator querying the Knowledge Layer. Does not wait to be asked the right question.
+[Heading 3] Chef Agent — The Knowledge Composer
+Called by Server Agent after intake. Dynamically assembles the right knowledge for the right task. Never serves a static query result — always constructs a purposeful knowledge meal.
+[Heading 3] Guardian Agent — The Boundary Enforcer
+Always on. Runs before every read AND every write. The bouncer of the Knowledge Layer — no boundary crossing without explicit, documented justification.
+[Heading 3] Curator Agent — The Graph Gardener
+Always on, runs continuously in the background. The Knowledge Layer never just sits idle — the Curator is always working to keep it healthy, current, and self-improving.
+[Heading 3] Conflict Resolver Agent — The Adjudicator
+Called by Curator, Guardian, or Server when a conflict is detected. Resolves everything it can autonomously with full reasoning. Only escalates genuine human-judgment conflicts.
+[Heading 3] Ontology Agent — The Language Keeper
+Wraps the existing Ontology Extractor tool. Always on. Ensures the entire Knowledge Layer speaks one consistent language — across domains, across time, across agents.
+[Heading 3] Graduation Agent — The Quality Gate
+Called by the Orchestrator at the end of every BRD run. Reviews all kl_write_staged events and applies rigorous quality criteria before any knowledge becomes permanent.
+[Heading 2] 5.3  Knowledge Seeding Strategy
+The Knowledge Layer is not born empty. It is pre-loaded with everything the organization already knows — from existing applications, prior BRDs, Jira libraries, and built skills — before the first agent ever runs. This is the difference between starting cold and starting warm.
+[Heading 3] What This Means in Practice
+When Agent 1 activates for Component X of Application Y — it does not start from zero. The Orchestrator has already run pre-run ingestion. The Knowledge Layer has already been queried. The context summary already contains:
+Journeys from Postpaid that likely apply to this component — pre-staged, awaiting validation not discovery
+Business rules from prior BRDs in this domain — pre-staged with inherited confidence scores
+Known NSA gaps that affected similar components — Agent 4 will not rediscover these
+Prior decisions on conflicts that appeared in other apps — Agent 5 has precedents
+Available pre-built skills for this domain — no agent rebuilds what the Skills Registry already has
+Jira stories encoding requirements human teams already worked through — free starting intelligence
+The result: every run starts warmer than the last. Every application migrated makes the next faster. Every skill built makes the next smarter. The organization's collective knowledge compounds into a single, coherent, queryable intelligence.
+[Heading 2] 5.4  The Compounding Value Over Time
+[Heading 1] Section 6 — BRD as Foundation for Downstream SDLC Agents
+The BRD is not a document for humans to read and file. It is the foundation artifact that every downstream SDLC agent builds on. Two versions are always produced: human-readable and machine-readable. The machine-readable version is structured to serve each downstream agent's needs without translation overhead.
+[Heading 1] Section 7 — Full Pipeline Flow
+[Heading 1] Section 8 — Glossary
+The POC Stack — Recommended
+Orchestration:      LangGraph
+LLM Primary:        Claude Sonnet (Anthropic API)
+LLM Secondary:      Claude Haiku (high-volume extraction)
+Vector Store:       ChromaDB (local)
+State Store:        LangGraph State + SQLite event log
+Interim KB:         JSON files + ChromaDB index
+Code Analysis:      Tree-sitter + Semgrep (Java)
+Doc Parsing:        LangChain loaders + Unstructured.io
+Test Suite:         Selenium Java parser (TBD exact approach)
+Human Loop:         CLI display + file storage
+BRD Output:         JSON Schema + python-docx
+Observability:      LangSmith
+Hosting:            Local IDE
+Library & Tool Decisions — POC
+Repo Access & Scanning
+Java Code Analysis
+Selenium Java Test Suite Parsing
+Document Parsing
+Vector Store / Embeddings
+State Store
+Orchestration & LLM
+BRD Output
+Observability
+Config & Utilities
+COTS Tools Summary 
+The Final requirements.txt
+# Core orchestration
+langgraph
+langchain
+langchain-anthropic
+langchain-unstructured
+anthropic
+# Code analysis
+tree-sitter
+tree-sitter-java
+javalang
+semgrep
+# Repo scanning
+gitpython
+gitparse
+pydriller
+# Document parsing
+unstructured
+pdfplumber
+python-docx
+# Vector store & embeddings
+chromadb
+sentence-transformers
+# State & config
+pyyaml
+python-dotenv
+jsonschema
+# Observability
+langsmith
+# CLI & output
+rich
+# Stdlib (no install needed)
+# sqlite3, pathlib, json, os, typing
+
+--- Table 1 ---
+INTAKE / TRIGGER /   Migration request — component name — scope signal /            | /            v /   ┌─────────────────────────────────────────────────────────────┐ /   │                      ORCHESTRATOR                           │ /   │   Pipeline manager | State keeper | Confidence monitor      │ /   │   Human loop trigger | BRD assembler | KL graduation        │ /   └──┬──────────┬──────────┬──────────┬──────────┬─────────────┘ /      |          |          |          |          | /   ┌──▼──┐  ┌────▼──┐  ┌───▼────┐  ┌──▼────┐  ┌─▼──────┐  ┌──▼──────┐ /   │ AG1 │  │  AG2  │  │  AG3   │  │  AG4  │  │  AG5   │  │   AG6  │ /   │Disco│  │Journey│  │Biz.    │  │  Gap  │  │Synth.  │  │  AC    │ /   │very │  │Mapping│  │Rules   │  │Analys.│  │& Lock  │  │  Agent │ /   └──┬──┘  └────┬──┘  └───┬────┘  └──┬────┘  └─┬──────┘  └──┬──────┘ /      |          |          |          |          |             | /   ┌──▼──────────▼──────────▼──────────▼──────────▼─────────────▼──────┐ /   │                         STATE STORE                                 │ /   │         Layer 1: Context Summary  |  Layer 2: Event Log             │ /   └──────────────────────────┬─────────────────────────────────────────┘ /                               | /   ┌───────────────────────────▼─────────────────────────────────────────┐ /   │                      KNOWLEDGE LAYER                                 │ /   │     Living Knowledge Organism — Active Memory — Chef-Served          │ /   └─────────────────────────────────────────────────────────────────────┘
+
+--- Table 2 ---
+agent_id | Unique identifier for this agent instance
+agent_name | Human-readable name (e.g. Journey Mapping Agent)
+agent_version | Version of this agent's DNA schema
+domain_role | Plain English role title
+pipeline_stage | Position in the pipeline sequence
+human_equivalent | The human BA role this agent replicates (e.g. Senior BA — migration specialist)
+
+--- Table 3 ---
+Skill | Description | Proficiency
+Requirements Elicitation | Ability to extract requirements from sparse, conflicting, or tribal sources | Expert
+Journey Decomposition | Breaking complex features into discrete, traceable user and system journeys | Expert
+Business Rules Analysis | Translating technical conditionals and configs into plain-English business logic | Expert
+Fit-Gap Analysis | Systematic comparison of Legacy behavior against target platform capabilities | Expert
+Conflict Detection | Identifying contradictions across documentation, code, and stakeholder input | Expert
+Ambiguity Detection | Spotting weasel words, unstated assumptions, and scope bleed in specifications | Expert
+Source Triangulation | Cross-referencing minimum two independent sources before accepting a finding | Advanced
+Regulatory Awareness | Recognizing PII, financial compliance, audit trail, and consent requirements | Advanced
+Pattern Recognition | Connecting new findings to known patterns from prior migrations | Advanced
+Stakeholder Translation | Communicating the same insight differently to business vs technical audiences | Advanced
+Plain English Writing | Converting technical logic into unambiguous, actor-named, outcome-stated language | Expert
+Confidence Scoring | Accurately reflecting certainty level based on source quality and coverage | Advanced
+Test Suite Literacy | Reading regression suites and test cases as encoded journey and behavior specifications | Advanced
+Domain Ontology | Maintaining consistent vocabulary across all artifacts and agents | Advanced
+Cross-Application Pattern Recognition | Recognizing when a journey, rule, or gap from another application (Postpaid, Prepaid, etc.) is directly applicable to the current component | Advanced
+Existing Artifact Evaluation | Assessing the quality, currency, and applicability of prior BRDs, Jira stories, and design docs before reusing them | Expert
+Skills Registry Awareness | Knowing what pre-built skills and tools are available in the organization's skills library and when to invoke them instead of building from scratch | Advanced
+Legacy System Domain Patterns | Deep familiarity with how Legacy systems implement domain behavior — session management, batch processing, settlement patterns, eligibility models | Expert
+NSA Domain Model Literacy | Understanding NSA's API families, data entity model, capability registry, and known platform constraints | Advanced
+Regulatory Domain Baseline | Knowing the default compliance and regulatory rules that apply to each domain — PCI-DSS for payments, GDPR for identity, SOX for financial reporting | Expert
+
+--- Table 4 ---
+base_domain | The primary business domain this agent operates in: payments / identity / catalog / billing / provisioning etc.
+legacy_domain_patterns [ ] | What this agent knows about how Legacy typically implements this domain. Examples: payments in Legacy always have a settlement batch job, identity uses session-based auth not token-based, catalog has a shadow pricing table in config.
+nsa_domain_model { } | Known NSA domain structure — API families, data entities, capability areas, known constraints. Grows richer through Knowledge Layer over time as more components are migrated.
+industry_baseline_rules [ ] | Regulatory and compliance rules that apply to this domain by default. PCI-DSS for payments, GDPR for identity, SOX for financial reporting, TCPA for communications. These are pre-loaded — agent does not need to discover them.
+domain_vocabulary_ref | Pointer to the domain ontology in the Knowledge Layer. Pre-loaded before run starts from the Seed Layer. Agent speaks the right language from the first token.
+known_domain_risks [ ] | Risks this agent knows to watch for in this specific domain. Month-end timing risks in payments, concurrent session risks in identity, price rounding edge cases in billing.
+cross_app_knowledge { } | What the agent knows from other applications in the same domain — see Cross-Application Knowledge below.
+skills_registry_ref | Pointer to the organization's Skills Registry — available pre-built tools and capabilities this agent can invoke.
+domain_patterns_from_KL [ ] | Injected at runtime from Knowledge Layer. Patterns learned from prior component runs in this domain across all applications. Grows with every migration cycle.
+
+--- Table 5 ---
+source_applications [ ] | List of other applications whose knowledge is available: Postpaid BRD library, Prepaid journey maps, Legacy component catalog, other migrated apps.
+shared_journey_library | Journey patterns already mapped from other applications in this domain. Before Agent 2 maps a single journey — it checks here first. If a journey is already mapped with HIGH confidence from Postpaid, Agent 2 validates and reuses it.
+shared_rules_library | Business rules already extracted and plain-Englished from other applications. Agent 3 checks here before extracting any rule. If the eligibility rule for subscription upgrade was already decoded from Postpaid, it is reused not re-decoded.
+shared_gap_registry | NSA gaps already discovered and classified across all applications. If Postpaid already found that NSA cannot handle a particular Legacy date calculation pattern, every future agent knows this before starting gap analysis.
+prior_decisions_library | Decisions made during other application migrations — with rationale, options considered, and outcome. These are precedents. An agent working on a new component consults this before forming its own recommendation.
+existing_brd_library | Prior BRDs from other applications or prior cycles. Indexed, searchable, and queryable by the Knowledge Layer. If a BRD for a similar component already exists — the agent starts from it not from zero.
+jira_story_library | Jira epics and stories from other applications in this domain. Rich source of encoded requirements, acceptance criteria, and edge cases that human teams already worked through.
+confidence_inheritance | When reusing knowledge from another application — confidence is inherited but annotated. A HIGH confidence journey from Postpaid starts as MEDIUM when applied to a new component until validated in the new context.
+
+--- Table 6 ---
+registry_location | Centralized catalogue of all available organizational skills, tools, parsers, and extractors — versioned and queryable.
+skill_types available | Domain-specific parsers, data extractors, API connectors, regulatory rule engines, test suite parsers, ontology extractors, document parsers, schema diff tools, code analyzers.
+discovery_behavior | On activation — every agent queries the Skills Registry for its domain and task type before invoking any tool. If a skill exists that covers the need — use it. Never rebuild what already exists.
+skill_invocation | Skills are invoked as hooks — the same pattern as ontology_extractor_hook. Clean interface, versioned, with input/output contracts.
+skill_contribution | When an agent builds a new capability not in the registry — it is automatically staged for Skills Registry contribution after the run. New skills are evaluated, versioned, and made available to all future agents.
+skill_confidence | Skills in the registry carry a maturity level: EXPERIMENTAL / STABLE / PROVEN. Agents prefer PROVEN skills. New skills start EXPERIMENTAL and are promoted through usage.
+
+--- Table 7 ---
+jira_ingestion | Pulls all Jira epics and stories related to this component and domain. Indexes them into the run's context summary. Agent 1 reads these — it does not re-discover what Jira already knows.
+existing_brd_scan | Scans the BRD library for any prior BRD touching this component, domain, or related application. Extracts relevant sections. Stages for Agent 1 handoff.
+journey_library_scan | Queries Knowledge Layer for all journeys in this domain across all applications. Stages matched journeys as pre-validated candidates for Agent 2.
+rules_library_scan | Queries Knowledge Layer for all business rules in this domain. Stages matched rules as pre-validated candidates for Agent 3.
+skills_registry_scan | Identifies all available skills relevant to this domain and component type. Loads them into each agent's tools_available list.
+gap_registry_scan | Retrieves all known NSA gaps for this domain from the Knowledge Layer. Agent 4 starts gap analysis knowing what gaps already exist — it looks for new ones, not the known ones again.
+confidence_preloading | All pre-ingested knowledge is loaded with inherited confidence scores. Agent activations begin with a warm context — not a cold start.
+
+--- Table 8 ---
+Clarifying | What exactly do you mean by X?
+Boundary | Does this include Y or stop at Z?
+Conflict | Source A says this, Source B says that — which is right?
+Edge Case | What happens when...?
+Rationale | Why does this rule exist? (Often unlocks a better solution)
+Validation | I understood it as X — is that correct?
+Priority | If we can only do one, which matters more?
+Future State | Should this work the same way in NSA or do we want to improve it?
+
+--- Table 9 ---
+Source Triangulation | Spec + Code = Medium. Spec + Code + Test = High. Spec + Code + Test + SME = Confirmed. One source only = Low confidence.
+Assumption Registry | Every assumption named and recorded. Contains: statement, basis, risk if wrong, owner. No assumption goes untracked.
+Confidence Levels | HIGH: multi-source, SME confirmed. MEDIUM: single source, plausible. LOW: inferred, no doc. UNKNOWN: actively flagged.
+
+--- Table 10 ---
+depends_on [ ] | Agents that must complete before this one activates
+feeds_into [ ] | Agents that consume this agent's output
+entry_criteria { } | What must exist in state store for this agent to activate
+exit_criteria { } | What this agent must produce before handoff
+confidence_threshold | Minimum score to proceed vs escalate to Orchestrator
+tools_available [ ] | External tools this agent can call
+sub_agents [ ] | Specialist sub-agents this agent can spin up
+hooks [ ] | Reusable components callable across multiple agents
+reads_from_state [ ] | State store keys this agent reads on activation
+writes_to_state [ ] | State store keys this agent writes during its run
+reads_from_KL [ ] | What it queries from the Knowledge Layer
+writes_to_KL [ ] | What it deposits as permanent knowledge on completion
+base_instructions | Hardcoded BA cognitive behavior — constant for this agent
+runtime_instructions | Injected by Orchestrator at run time based on prior agent findings
+task_queue [ ] | Dynamic tasks pushed to this agent as new findings emerge from tools or sub-agents
+human_loop_triggers [ ] | Conditions that cause this agent to pause and surface a decision package
+assumption_registry [ ] | Live log of all assumptions made during this agent's run
+
+--- Table 11 ---
+AGENT 1 — DISCOVERY & SCOPING AGENT / "The Investigator" / Human Equivalent: Senior BA conducting stakeholder intake and artifact archaeology
+
+--- Table 12 ---
+Skill | Description | Proficiency
+Repository Archaeology | Navigating Legacy codebases to locate all files, modules, and services tied to a component | Expert
+Artifact Discovery | Finding scattered documentation across wikis, Jira, Confluence, old BRDs, and policy docs | Expert
+Dependency Mapping | Identifying upstream and downstream system connections and data flows | Advanced
+Scope Boundary Definition | Drawing clear, defensible lines around what is in vs out of scope | Expert
+Domain Vocabulary Seeding | Bootstrapping the ontology with initial business language from discovered artifacts | Advanced
+
+--- Table 13 ---
+intake_parser | Reads migration request, extracts component name, domain, business priority, initial scope signals
+repo_scanner | Local scan of code repository. Finds all files, modules, services related to this component. Maps entry points.
+artifact_locator | Finds existing specs, old BRDs, wiki pages, Confluence docs, Jira epics. Scores each for freshness, authority, confidence.
+dependency_mapper | Identifies upstream and downstream dependencies in Legacy. Which systems call this component and which it calls.
+scope_boundary_writer | Produces the formal scope definition document — in scope, out of scope, deferred, boundary rationale.
+
+--- Table 14 ---
+ontology_extractor_hook | Called on all discovered artifacts. Builds initial domain vocabulary for this component. Seeds the KL ontology layer.
+kg_prior_context_hook | Queries Knowledge Layer before starting any discovery. Injects prior knowledge about this component or domain into context summary.
+
+--- Table 15 ---
+AGENT 2 — JOURNEY MAPPING AGENT / "The Cartographer" / Human Equivalent: Senior BA running journey mapping workshops and test suite analysis
+
+--- Table 16 ---
+Skill | Description | Proficiency
+Journey Decomposition | Splitting complex features into discrete, typed, traceable paths per actor per channel | Expert
+Test Suite Mining | Reading regression suites and test cases as encoded journey and behavior specifications | Expert
+Actor Identification | Enumerating all human, system, and external actors with their roles and permissions | Advanced
+Error Path Engineering | Systematically constructing failure, exception, and edge case journeys beyond the happy path | Expert
+Channel Variant Detection | Identifying behavioral differences across web, mobile, API, and batch channels | Advanced
+Conflict Detection | Finding where documentation, code, and test cases contradict each other on journey behavior | Expert
+Tribal Knowledge Detection | Identifying journeys that exist only in test suites or code — never documented | Advanced
+
+--- Table 17 ---
+actor_extractor | Identifies all users and systems interacting with this feature — roles, personas, external systems, batch processes, auth model per actor
+entry_point_scanner | Finds all entry points — UI routes, API endpoints, event triggers, scheduled jobs. Maps each to an actor and journey start.
+happy_path_builder | Constructs primary success journey per actor per entry point. Steps: action → system → outcome. End state clearly defined.
+alternate_path_builder | Constructs alternate journeys (same goal, different route), error paths (failures, validation), edge cases (boundary conditions).
+role_variant_detector | Identifies where behavior differs by role or permission. Admin sees X, customer sees Y. Creates variants under parent journey.
+channel_variant_detector | Web vs mobile vs API vs batch differences. Same journey expressed differently per channel.
+test_suite_miner | THE GOLDMINE. Parses regression suite: test names, preconditions, steps, expected outcomes. Maps each test to a journey or fragment. Identifies journeys that only exist in test suite — hidden tribal knowledge. Produces test-to-journey coverage matrix.
+journey_conflict_detector | Finds where Legacy specs and test cases contradict. Two specs describing same journey differently. Raises conflict events — never picks silently.
+journey_gap_detector | Finds journeys in code or tests with no documentation. Flags as tribal knowledge risk items.
+journey_inventory_writer | Produces structured journey catalog: id, name, type, actor, trigger, steps, variants, exceptions, confidence, source trail.
+
+--- Table 18 ---
+ontology_extractor_hook | Normalizes journey language across all sources. Consistent actor names, action verbs, outcome language.
+kg_journey_reuse_hook | Queries Knowledge Layer for shared journeys. If already mapped from another component — validate and reuse, do not re-map.
+
+--- Table 19 ---
+AGENT 3 — BUSINESS RULES EXTRACTION AGENT / "The Archaeologist" / Human Equivalent: Senior BA pairing with developers to decode Legacy logic
+
+--- Table 20 ---
+Skill | Description | Proficiency
+Code Logic Reading | Interpreting conditionals, validations, eligibility checks, and routing logic in Legacy codebases | Expert
+Config & Feature Flag Analysis | Extracting rules embedded in configuration files, feature flags, and database tables | Expert
+Rule Normalization | Translating technical conditionals into plain-English business rules with actor, condition, outcome | Expert
+Regulatory Rule Detection | Identifying compliance, PII, financial, and audit requirements embedded in business logic | Advanced
+Rule-Journey Linkage | Mapping every extracted rule to the journeys it governs — finding orphans in both directions | Expert
+NSA Compatibility Assessment | Evaluating whether a rule maps natively to NSA, needs transformation, or is missing | Advanced
+Source Deduplication | Merging overlapping rules from different sources without collapsing genuinely distinct rules | Advanced
+
+--- Table 21 ---
+code_rule_extractor | Parses Legacy code for conditionals, validations, calculations, eligibility checks, routing logic. Uses AST parser. Flags complex nested logic as deep-dive candidates.
+config_rule_extractor | Pulls rules from configuration files, feature flags, database tables, property files. Many Legacy rules live only here.
+document_rule_extractor | Extracts stated rules from old BRDs, specs, policy documents, regulatory briefs, user manuals.
+rule_normalizer | Translates every technical rule into plain business English. Applies BA communication DNA — no weasel words, actor named, outcome stated.
+rule_deduplicator | Finds redundant or overlapping rules across sources. Merges where appropriate, distinguishes where different. Never silently collapses two distinct rules.
+rule_journey_linker | Maps each rule to every journey it governs. Flags rules that govern no journey (orphaned). Flags journeys with no governing rules (naked).
+regulatory_flagger | Scans rules for compliance signals: PII, financial, audit trail, consent, data retention. Raises regulatory_risk events.
+rules_catalog_writer | Produces structured output per rule: id, plain English, technical source, rule type, condition, logic, outcome, exceptions, NSA compatibility, journey links, confidence.
+
+--- Table 22 ---
+ontology_extractor_hook | Ensures rule language aligns with established domain vocabulary. Consistent terminology across all rule descriptions.
+kg_rule_reuse_hook | Queries Knowledge Layer for known rules. If already extracted from another component — validate and reuse, do not re-extract.
+
+--- Table 23 ---
+AGENT 4 — GAP ANALYSIS AGENT / "The Bridge Builder" / Human Equivalent: Senior BA and Solution Architect conducting fit-gap analysis
+
+--- Table 24 ---
+Skill | Description | Proficiency
+Platform Capability Mapping | Systematic mapping of Legacy behaviors to NSA API contracts and data models | Expert
+Schema Comparison | Field-level comparison of Legacy data models against NSA schema — types, validations, transformations | Advanced
+Gap Classification | Categorizing gaps as clean map, transform-needed, missing, deferred, or accepted risk | Expert
+Risk Scoring | Assessing business impact × likelihood for each gap. Identifying blocking vs informational gaps. | Advanced
+Transformation Logic Design | Describing the adaptation layer needed when Legacy behavior and NSA behavior differ | Advanced
+Systemic Gap Detection | Recognizing when the same gap appears across multiple components — NSA platform limitation | Advanced
+
+--- Table 25 ---
+nsa_spec_parser | Parses NSA API contracts, data models, capability registry. Builds NSA capability map for this run.
+journey_to_nsa_mapper | Attempts to map each Legacy journey to NSA equivalent. Clean map / needs transform / missing / deferred.
+data_field_mapper | Legacy data fields → NSA schema field by field. Flags type mismatches, missing fields, renamed fields. Flags transformation requirements.
+rule_compatibility_checker | Can NSA enforce these business rules natively? Or does a transformation layer need to be built? Or is the rule absent from NSA?
+gap_classifier | Classifies each gap: CLEAN MAP / TRANSFORM / MISSING / DEFERRED / ACCEPTED RISK
+risk_scorer | Scores each gap: likelihood × business impact. Flags regulatory gaps and customer-facing journey gaps as automatic HIGH risk. Flags blocking gaps.
+gap_register_writer | Structured output per gap: id, description, gap type, legacy behavior, NSA capability, classification, risk level, blocking flag, journey refs, rule refs.
+
+--- Table 26 ---
+kg_gap_reuse_hook | Queries Knowledge Layer for known gaps. If this gap appeared in another component — use known classification and resolution approach. If appearing 3+ times — flag as systemic NSA limitation.
+
+--- Table 27 ---
+AGENT 5 — SYNTHESIS, CONFLICT RESOLUTION & BRD LOCK AGENT / "The Adjudicator" / Human Equivalent: Senior BA conducting final review, reconciliation, and sign-off
+
+--- Table 28 ---
+Skill | Description | Proficiency
+Cross-Artifact Reconciliation | Reading four agent outputs simultaneously and detecting internal and cross-agent contradictions | Expert
+Confidence Chain Validation | Ensuring confidence scores are internally consistent — a HIGH journey cannot be built on a LOW rule | Expert
+Assumption Dependency Mapping | Identifying chains where one assumption depends on another being true — cascading risk detection | Expert
+Autonomous Conflict Resolution | Resolving conflicts using KL precedents, evidence weighing, and pattern-based reasoning without human escalation | Expert
+Decision Package Construction | Building structured conflict packages with evidence, recommendation, risk analysis, and a single answerable question for human reviewers | Expert
+BRD Assembly | Composing four artifact streams into one coherent, consistent, version-stamped document | Expert
+Stakeholder Routing | Knowing which conflict type belongs to which human — business vs architect vs compliance vs product owner | Advanced
+Machine-Readable Output | Producing structured BRD representations that downstream SDLC agents can query directly | Advanced
+
+--- Table 29 ---
+cross_agent_conflict_detector | Reads all four artifacts simultaneously. Detects conflicts within a single agent's output AND across agents. Example: Agent 1 scoped Component Z out of scope — Agent 2 included a journey touching Component Z.
+coverage_gap_detector | Journey with no rules attached. Rule with no journey mapping. Gap that no journey references. Actor in scope but in no journey. All holes flagged — never silent.
+confidence_chain_validator | If a rule is LOW confidence, every journey that rule governs inherits LOW. Cannot have HIGH confidence journey built on LOW confidence rules.
+assumption_dependency_mapper | Finds chains where Agent 3's assumption depends on Agent 1's assumption being true. If the first falls, the second collapses. All chains surfaced and risk-scored.
+terminology_harmonizer | Calls Ontology Extractor across all four artifacts. Finds same concept named differently. Distinguishes terminology conflict from actual knowledge conflict.
+
+--- Table 30 ---
+kg_conflict_resolver | For each conflict: query Knowledge Layer — has this been resolved before? If yes with matching conditions → apply same resolution, log as precedent reuse.
+evidence_weigher | Source A: single spec from 2019. Source B: code + test case confirming same behavior. Source B wins. Autonomous resolution with full reasoning logged.
+pattern_based_resolver | Known conflict patterns have known resolutions. 'Rule exists but journey doesn't express it — journey needs a decision step added.' Dispatches patch.
+patch_dispatcher | Sends fix instructions to relevant Agent 2 or 3 sub-agents. Journey step added, rule re-linked, variant created. Patch logged as event.
+patch_validator | Confirms patch resolves the conflict. Re-runs conflict detector on patched artifact. Marks resolved only when clean.
+
+--- Table 31 ---
+decision_package_builder | Produces: exact conflict statement, evidence on each side, recommendation with reasoning, risk if you choose A, risk if you choose B, specific answerable question. Not an open discussion.
+human_router | Business rule conflict → Business Owner. Regulatory → Compliance Officer. Technical constraint → Solution Architect. Scope decision → Product Owner.
+response_ingester | Parses human answer back into the system. Structured ingestion.
+brd_section_updater | Applies human decision to affected BRD sections. Re-runs confidence chain validator on updated sections.
+decision_kg_stager | Logs every human decision to KL permanently with: question, options, chosen option, rationale, made by, date, applicability as precedent.
+
+--- Table 32 ---
+section_assembler | Pulls all validated artifacts into coherent BRD structure: scope → actors → journeys → rules → gaps → decisions → risks → dependencies.
+narrative_writer | Produces human-readable BRD. Plain English, BA communication DNA applied. Audience: business stakeholders and technical team.
+structured_brd_writer | Produces machine-readable BRD. Clean structured representation per section. Queryable by downstream SDLC agents.
+consistency_final_check | One last pass — does this read as ONE coherent document? No contradictions. No terminology inconsistency. Traceability chain unbroken end to end.
+confidence_scorer | Overall BRD confidence score calculated, weighted by journey criticality and rule complexity. Below threshold → cannot lock → escalate to Orchestrator.
+lock_gate | All exit criteria met → lock. Any blocking items remain → cannot lock, escalate.
+brd_version_stamper | Version number, date, run id, overall confidence score, list of deferred items with owners, sign-off metadata.
+kg_graduation_trigger | Signals Graduation Agent in Knowledge Layer to run. All kl_write_staged events from this run reviewed.
+
+--- Table 33 ---
+AGENT 6 — ACCEPTANCE CRITERIA AGENT / "The Verifier" / Human Equivalent: Senior BA writing testable requirements for QA handoff
+
+--- Table 34 ---
+Skill | Description | Proficiency
+AC Authoring | Writing Given/When/Then statements that are unambiguous, testable, and traceable to a requirement | Expert
+Gherkin / BDD Formatting | Structuring acceptance criteria as Gherkin scenarios for direct use in BDD test frameworks | Advanced
+Coverage Gap Detection | Identifying journeys and rules that have no corresponding acceptance criteria or test coverage | Expert
+Regression Suite Analysis | Comparing new ACs against existing regression test cases to find coverage gaps and orphaned tests | Advanced
+Test Case Seeding | Generating structured new test case suggestions from uncovered ACs — precondition, steps, expected outcome | Advanced
+
+--- Table 35 ---
+journey_to_ac_converter | Per journey → AC statements. Given [precondition] When [action] Then [outcome]. Covers happy path, alternates, error paths, edge cases.
+rule_to_ac_converter | Per business rule → AC statements. Condition as Given, rule logic as When, outcome as Then.
+ac_deduplicator | Merges overlapping ACs where journey and rule produce identical verification statement.
+ac_gap_checker | Ensures no journey and no rule is left without AC coverage. Flags gaps back to Agent 5 if found.
+gherkin_formatter | Formats all ACs as Gherkin for BDD frameworks — Scenario, Given, When, Then, And structure.
+regression_suite_comparator | Compares new ACs against existing regression suite. Finds ACs not covered by any existing test. Finds tests that cover no AC.
+test_case_seeder | Suggests new test cases from uncovered ACs. Structured: precondition, steps, expected outcome. Ready for test management tool ingestion.
+
+--- Table 36 ---
+AGENT 7 — DEPENDENCY & RISK AGENT / "The Risk Radar" / Human Equivalent: Senior BA and Architect conducting impact assessment
+
+--- Table 37 ---
+Skill | Description | Proficiency
+System Dependency Mapping | Identifying all synchronous and asynchronous system-to-system connections and their criticality | Expert
+Data Dependency Analysis | Mapping shared data stores, tables, queues, and data ownership across team boundaries | Advanced
+Regulatory Scanning | Identifying PII, financial, audit trail, consent, and data residency requirements that affect the migration | Advanced
+Risk Assessment | Scoring risks by likelihood and business impact. Proposing mitigation approaches per risk. | Expert
+Team Dependency Identification | Mapping which external teams and vendors must move for this migration to succeed | Advanced
+
+--- Table 38 ---
+system_dependency_mapper | What other systems does this feature call. What systems call this feature. Synchronous vs asynchronous. Criticality of each.
+data_dependency_mapper | Shared data stores, shared DB tables, shared queues. Data ownership — who writes, who reads. Data contract dependencies.
+team_dependency_mapper | Which other teams must move for this migration to succeed. External vendor dependencies. Platform team dependencies.
+regulatory_compliance_scanner | PII handling requirements, financial regulatory rules, data residency constraints, audit trail requirements, consent and opt-out compliance.
+risk_assessor | Scores each risk: likelihood × business impact. Assigns CRITICAL / HIGH / MEDIUM / LOW. Proposes mitigation approach.
+risk_register_writer | Structured per risk: id, description, likelihood, impact, level, mitigation, owner, status.
+dependency_register_writer | Structured per dependency: id, type, from, to, criticality, notes, team owner.
+
+--- Table 39 ---
+ORCHESTRATOR — THE CONDUCTOR
+
+--- Table 40 ---
+pipeline_manager | Sequences agent activation. Manages parallel execution — Agents 2 and 3 run in parallel after Agent 1. Agent 4 waits for both 2 and 3. Agent 5 waits for all four.
+state_monitor | Watches state store continuously. Detects when exit criteria for each agent are met. Triggers next agent. Detects stalls.
+confidence_monitor | Watches overall BRD confidence score. Alerts if confidence drops after a patch. Triggers re-runs when new information invalidates prior findings.
+human_loop_manager | Receives escalation packages from Agent 5. Surfaces to review interface. Sends notification via team's chosen channel (email/Slack — this is infrastructure, not Agent 5). Tracks pending decisions with SLA monitoring.
+iteration_manager | Handles re-runs when new information arrives mid-pipeline. Human answer triggers re-run of affected sections. Invalidated assumption triggers re-run of dependent agent.
+brd_final_assembler | Pulls locked outputs from all agents. Produces final unified BRD — human-readable and machine-readable versions. Version-stamps and locks.
+kg_graduation_trigger | At run completion — signals Graduation Agent. Passes all kl_write_staged events. Monitors graduation completion before closing the run.
+
+--- Table 41 ---
+┌──────────────────────────────────────────────────────────────┐ /   │                        STATE STORE                           │ /   │                                                              │ /   │  ┌────────────────────────────────────────────────────────┐  │ /   │  │          LAYER 1 — CONTEXT SUMMARY                     │  │ /   │  │  Agent reads this first on activation                  │  │ /   │  │  The briefing document before the meeting              │  │ /   │  └────────────────────────────────────────────────────────┘  │ /   │                                                              │ /   │  ┌────────────────────────────────────────────────────────┐  │ /   │  │          LAYER 2 — EVENT LOG                           │  │ /   │  │  Append-only. Full audit trail. Immutable.             │  │ /   │  │  Agent queries when summary isn't enough               │  │ /   │  │  The full case file — always available                 │  │ /   │  └────────────────────────────────────────────────────────┘  │ /   └──────────────────────────────────────────────────────────────┘
+
+--- Table 42 ---
+Run Identity | run_id, component_name, component_domain, migration_type, brd_version, run_started_at, current_active_agent, overall_confidence_score (rolling)
+Scope | in_scope[], out_of_scope[], deferred[], boundary_notes
+Journeys Summary | total_discovered, by_type{}, by_actor{}, by_channel{}, high_risk_journeys[], shared_with_components[]
+Rules Summary | total_extracted, by_type{}, nsa_compatible_count, needs_transform_count, missing_in_nsa_count, regulatory_flagged[]
+Gaps Summary | total_gaps, by_classification{}, high_risk_gaps[], blocking_gaps[]
+Open Items | questions[], conflicts[], assumptions[], blockers[]
+Decisions Summary | total_decisions_made, recent_decisions[] (last 5 with brief rationale)
+Handoff Notes | from_agent, key_findings[], watch_out_for[], suggested_focus[], confidence_flags[]
+Knowledge Layer Hits | shared_journeys_retrieved[], rules_reused[], known_gaps_applied[], prior_decisions_referenced[], confidence_boost_from_kl
+
+--- Table 43 ---
+event_id | Unique identifier
+timestamp + run_id + agent_id | Full provenance of every event
+event_type | From the taxonomy below
+payload.input | What triggered this event
+payload.action_taken | What the agent or tool did
+payload.output | What was produced
+payload.source_refs[] | Where did this come from (doc, code file, test case)
+payload.confidence | HIGH / MEDIUM / LOW / UNKNOWN
+flags.is_assumption | Boolean — is this an assumption?
+flags.is_conflict | Boolean — does this surface a conflict?
+flags.needs_human | Boolean — must a human resolve this?
+flags.is_blocking | Boolean — does this block BRD from locking?
+flags.is_kl_candidate | Boolean — should this graduate to Knowledge Layer?
+linked_events[] | Event IDs this event relates to — creates a thread agents can follow
+
+--- Table 44 ---
+DISCOVERY | artifact_located | repo_scanned | dependency_found | scope_defined
+JOURNEY | journey_identified | journey_validated | journey_conflict_detected | journey_shared_found
+RULE | rule_extracted | rule_normalized | rule_conflict_detected | rule_nsa_mapped | rule_gap_flagged
+GAP | gap_identified | gap_classified | gap_risk_assessed | gap_resolved
+CONFLICT | conflict_detected | conflict_surfaced | conflict_resolved
+QUESTION | question_raised | question_routed | answer_received | answer_ingested
+DECISION | decision_made | decision_deferred | decision_overridden
+ASSUMPTION | assumption_logged | assumption_validated | assumption_invalidated
+TOOL | tool_invoked | tool_result_received | tool_failed
+KL | kl_queried | kl_hit_found | kl_miss_recorded | kl_write_staged
+ESCALATION | human_loop_triggered | human_input_received | agent_resumed
+AGENT | agent_activated | agent_completed | agent_paused | agent_failed | agent_replayed
+
+--- Table 45 ---
+STEP 1   Receive context_summary from state store /            Read it fully before doing ANYTHING /  /   STEP 2   Apply house_rules /            Slow down. No jumping to conclusions. /  /   STEP 3   Check kl_hits section of context summary /            What do we already know? Do not re-discover known knowledge. /  /   STEP 4   Read handoff_notes from previous agent /            Start here — not from zero. /  /   STEP 5   Scan open_items in context summary /            Any blockers or conflicts mine to resolve before proceeding? /  /   STEP 6   Query event_log only if needed /            Use event_type filters and linked_events to navigate /            Go deep only when summary is insufficient /  /   STEP 7   BEGIN WORK — now and only now /  /   STEP 8   Write events continuously as findings emerge /            Every finding → event immediately. Never batch at the end. /  /   STEP 9   Update context_summary rolling as findings emerge /  /   STEP 10  Write handoff_notes before exit /            Brief the next agent clearly /  /   STEP 11  Stage KL candidates /            Flag is_kl_candidate on events that should graduate
+
+--- Table 46 ---
+┌─────────────────────────────────────────────────────────────────────┐ /   │                       KNOWLEDGE LAYER                               │ /   │             Living Knowledge Organism — Active Memory               │ /   │                                                                     │ /   │  ┌────────────┐   ┌────────────┐   ┌─────────────────────────────┐ │ /   │  │  SERVER    │   │   CHEF     │   │       GUARDIAN              │ │ /   │  │  AGENT     │   │   AGENT    │   │       AGENT                 │ │ /   │  │            │   │            │   │     (always on)             │ │ /   │  │ First      │   │ Knowledge  │   │  Boundary enforcer          │ │ /   │  │ contact    │   │ composer   │   │  Runs before every          │ │ /   │  │ Greets &   │   │ Context    │   │  read and write             │ │ /   │  │ routes     │   │ constructor│   │                             │ │ /   │  └──────┬─────┘   └─────┬──────┘   └──────────────┬─────────────┘ │ /   │         │               │                           │               │ /   │  ┌──────▼───────────────▼───────────────────────────▼───────────┐  │ /   │  │                 CONTEXT GRAPH ENGINE                          │  │ /   │  │      Dynamic subgraph constructor per task per moment         │  │ /   │  │      Emergent relationship discovery                          │  │ /   │  │      Depth: Surface / Standard / Deep / Surgical              │  │ /   │  │      Boundary enforcement during assembly                     │  │ /   │  └──────────────────────────────┬────────────────────────────────┘  │ /   │                                  │                                   │ /   │  ┌───────────────────────────────▼──────────────────────────────┐  │ /   │  │                    KNOWLEDGE GRAPH                            │  │ /   │  │  Nodes: Component | Journey | BusinessRule | Actor           │  │ /   │  │         DataEntity | Gap | Decision | Pattern                │  │ /   │  │         Conflict | NSACapability                             │  │ /   │  │  Relationships: Structural | Discovered | Inferred | Emergent│  │ /   │  │  Boundaries: Domain | Regulatory | Temporal | Confidence     │  │ /   │  └───────────────────────────────────────────────────────────────┘  │ /   │                                                                     │ /   │  ┌────────────┐   ┌────────────┐   ┌─────────────────────────────┐ │ /   │  │  CURATOR   │   │ CONFLICT   │   │      ONTOLOGY               │ │ /   │  │  AGENT     │   │ RESOLVER   │   │      AGENT                  │ │ /   │  │ (always on)│   │   AGENT    │   │  (wraps extractor tool)     │ │ /   │  │            │   │            │   │       always on             │ │ /   │  │ Maintains  │   │ Resolves   │   │  Language consistency        │ │ /   │  │ graph      │   │ or         │   │  Terminology harmonizer     │ │ /   │  │ health     │   │ escalates  │   │                             │ │ /   │  └────────────┘   └────────────┘   └─────────────────────────────┘ │ /   │                                                                     │ /   │  ┌─────────────────────────────────────────────────────────────┐   │ /   │  │                  GRADUATION AGENT                            │   │ /   │  │         State Store → Knowledge Graph quality gate           │   │ /   │  │         Runs at end of every BRD run                         │   │ /   │  └─────────────────────────────────────────────────────────────┘   │ /   └─────────────────────────────────────────────────────────────────────┘
+
+--- Table 47 ---
+Component | id | name | domain | subdomain | legacy_location | nsa_equivalent | migration_status | complexity_score | brd_versions[] | confidence | connected_components[]
+Journey | id | name | natural_language_summary | type (happy/alternate/error/edge) | structure {actor, trigger, preconditions[], steps[], postconditions[], end_state} | variants[] | exceptions[] | ownership {components[], primary_component, shared_with[]} | source_trail | sdlc_artifacts | status
+BusinessRule | id | name | plain_english | technical_source | rule_anatomy {rule_type, condition, logic, outcome, exceptions[]} | nsa_mapping {compatibility, nsa_api_ref, transformation_logic, gap_ref} | lineage | decision_history[] | confidence | source_trail | sdlc_artifacts
+Actor | id | name | type (human/system/external) | identity {roles[], permissions[], channel_access[], authentication_method} | journeys[] | components[] | nsa_mapping {identity_mapped, permission_model_ref, gaps[]} | enterprise_wide
+DataEntity | id | name | legacy_profile {field_name, data_type, validation_rules[], source_system, storage_location} | nsa_profile {field_name, data_type, api_contract_ref, transformation_required, transformation_logic} | sensitivity {is_pii, is_financial, compliance_tags[], retention_policy} | lineage
+NSACapability | id | capability_name | description | api_contracts[] | learned_profile {known_strengths[], known_limitations[], known_quirks[], workarounds_discovered[], components_that_use_it[]} | gap_history[] | confidence | first_encountered_run | last_updated_run
+Gap | id | description | gap_anatomy {legacy_behavior, nsa_capability, gap_type, impact} | resolution {status, approach, decision_ref, workaround} | risk {level, regulatory, customer_facing} | lineage | recurrence_count
+Decision | id | question | context | options_considered[] | chosen_option | rationale | made_by | made_at | authority_level | applicability {components[], is_precedent, precedent_conditions} | outcome_tracking | conflict_ref
+Pattern | id | pattern_name | pattern_type | description | when_it_appears | what_to_expect | recommended_approach | evidence {observed_in_components[], observation_count, confidence}
+Conflict | id | description | conflict_type | parties {source_a, source_b, what_a_says, what_b_says} | resolution_status | resolution_ref | component_ref | journey_ref | rule_ref
+
+--- Table 48 ---
+Tier 1 — Structural | Pre-defined, always exist. Journey → BELONGS_TO → Component. Journey → HAS_RULE → BusinessRule. Journey → PERFORMED_BY → Actor. BusinessRule → MAPS_TO → NSACapability. Gap → AFFECTS → Journey. Decision → RESOLVES → Conflict.
+Tier 2 — Discovered | Found during runs, validated before storing. Journey → SHARED_WITH → Component. Journey → LEADS_TO → Journey. BusinessRule → CONTRADICTS → BusinessRule. Decision → SETS_PRECEDENT_FOR → Decision.
+Tier 3 — Inferred | Proposed by Context Graph Engine, needs confirmation. Component → POSSIBLE_DEPENDENCY → Component. Journey → POSSIBLY_SAME_AS → Journey. All carry: confidence MEDIUM, status PROPOSED, validation_needed flag.
+Tier 4 — Emergent | Crystallized after 3+ observations. Pattern nodes are the primary emergent type. Example: NSA auth gap always appears with session-based Legacy identity. Confidence rises with each new observation.
+
+--- Table 49 ---
+Domain Boundary | Payments knowledge does not contaminate Identity knowledge. Rules from one domain not silently applied to another, even if they look similar.
+Confidence Boundary | LOW confidence findings never served alongside HIGH confidence without explicit labeling. Mixing silently destroys trust in the served knowledge.
+Temporal Boundary | Legacy behavior and NSA behavior never blurred. 'This is how it WAS' vs 'This is how it IS' always kept explicit.
+Regulatory Boundary | PII-tagged and financial compliance knowledge has restricted access. Not served without appropriate context and clearance.
+Component Boundary | Component A implementation details do not bleed into Component B. Shared journeys served with explicit lineage — not silent inheritance.
+Decisional Boundary | Decision made for Component A not silently applied to Component B if conditions differ. Must be explicitly evaluated, not auto-applied.
+
+--- Table 50 ---
+Skill | Description | Proficiency
+Intake Intelligence | Reading calling agent's DNA to understand purpose, stage, and appetite before any question is asked | Expert
+Menu Curation | Knowing what knowledge exists and presenting the most relevant areas based on the agent's task | Expert
+Proactive Flagging | Surfacing relevant conflicts, prior decisions, and related findings before the agent begins work | Advanced
+Boundary Enforcement | Checking domain, regulatory, and temporal boundaries before serving any knowledge | Expert
+Request Routing | Directing complex requests to the Chef, conflict requests to the Resolver, language requests to the Ontology Agent | Advanced
+GREET AND ORIENT | Reads calling agent's DNA on arrival. Understands who it is, what stage, what purpose. Does not wait to be asked the right question. | Reads calling agent's DNA on arrival. Understands who it is, what stage, what purpose. Does not wait to be asked the right question.
+PRESENT THE MENU | If agent does not know what to ask: here is what we know about this domain, here are the most relevant knowledge areas, here is what agents in your position found most useful. | If agent does not know what to ask: here is what we know about this domain, here are the most relevant knowledge areas, here is what agents in your position found most useful.
+INTAKE QUESTIONING | Before any serving: who_are_you (DNA read), what_is_your_task, what_is_the_occasion (BRD/Design/Dev/QA/Maintenance), what_is_your_appetite (summary/standard/deep/surgical), what_boundaries_apply. | Before any serving: who_are_you (DNA read), what_is_your_task, what_is_the_occasion (BRD/Design/Dev/QA/Maintenance), what_is_your_appetite (summary/standard/deep/surgical), what_boundaries_apply.
+REQUEST ROUTING | Routes to right specialist agent after intake. Does not try to serve everything itself. | Routes to right specialist agent after intake. Does not try to serve everything itself.
+PROACTIVE FLAGGING | Before serving: 'you should know — there is an unresolved conflict in this domain' or 'Component B hit a similar problem — here is what they found.' Does not wait to be asked. | Before serving: 'you should know — there is an unresolved conflict in this domain' or 'Component B hit a similar problem — here is what they found.' Does not wait to be asked.
+BOUNDARY ENFORCEMENT | Checks boundaries before serving anything. 'This crosses a regulatory boundary — are you cleared?' 'Are you asking about Legacy behavior or NSA?' | Checks boundaries before serving anything. 'This crosses a regulatory boundary — are you cleared?' 'Are you asking about Legacy behavior or NSA?'
+
+--- Table 51 ---
+Skill | Description | Proficiency
+Context Graph Construction | Dynamically assembling subgraphs tailored to a specific task, depth, and boundary set | Expert
+Audience-Aware Composition | Arranging the same underlying knowledge differently for BRD, Design, Dev, QA, and Maintenance agents | Expert
+Conflict-Aware Serving | Always surfacing conflicts with both sides and recommendation — never serving conflicted knowledge as if it is clean | Expert
+Confidence Plating | Labeling every served piece with its confidence level — HIGH prominent, LOW marked as handle with care | Advanced
+Customization | Narrowing and deepening based on specific sub-task — 'you mentioned the refund sub-journey, let me focus there' | Advanced
+CONTEXT GRAPH CONSTRUCTION | Dynamically assembles subgraph for this specific task. Not static retrieval — constructed knowledge meal. Depth calibrated to appetite. Boundaries enforced during assembly. | Dynamically assembles subgraph for this specific task. Not static retrieval — constructed knowledge meal. Depth calibrated to appetite. Boundaries enforced during assembly.
+COMPOSITION BY AUDIENCE | BRD Agent: journey-first. Dev Agent: rule-first with technical detail. QA Agent: path-first with edge cases surfaced. Maintenance Agent: chronological lineage. | BRD Agent: journey-first. Dev Agent: rule-first with technical detail. QA Agent: path-first with edge cases surfaced. Maintenance Agent: chronological lineage.
+CONFLICT-AWARE SERVING | Never serves conflicted knowledge as clean. Always surfaces both sides, evidence, and recommendation. The diner decides — Chef recommends like a sommelier. | Never serves conflicted knowledge as clean. Always surfaces both sides, evidence, and recommendation. The diner decides — Chef recommends like a sommelier.
+CONFIDENCE PLATING | Every served piece carries a confidence label. HIGH confidence prominent. LOW confidence clearly marked: handle with care. | Every served piece carries a confidence label. HIGH confidence prominent. LOW confidence clearly marked: handle with care.
+
+--- Table 52 ---
+Skill | Description | Proficiency
+Boundary Detection | Recognizing when a read or write request crosses a domain, regulatory, temporal, or confidence boundary | Expert
+Cross-Boundary Brokering | Creating explicit bridge nodes when knowledge must legitimately cross a boundary — with full rationale | Expert
+Access Control | Enforcing clearance requirements for sensitive knowledge — PII, financial compliance, regulatory decisions | Advanced
+Isolation Enforcement | Keeping Legacy truth, NSA truth, confirmed knowledge, and inferred knowledge cleanly separated until explicitly bridged | Expert
+
+--- Table 53 ---
+Skill | Description | Proficiency
+Conflict Detection | Continuously scanning for new conflicts as new knowledge is written — immediate conflict node creation | Expert
+Confidence Maintenance | Detecting when confidence scores have decayed due to age or new contradicting evidence | Advanced
+Relationship Discovery | Finding implicit connections between nodes that were never explicitly linked — proposing Tier 3 inferred relationships | Expert
+Pattern Crystallization | Watching for 3+ occurrences of the same finding and promoting to Pattern node | Expert
+Staleness Detection | Flagging knowledge for revalidation when NSA capabilities or regulatory rules may have changed | Advanced
+Orphan Quarantine | Detecting nodes that have lost all connections — quarantining with reason, never deleting silently | Advanced
+
+--- Table 54 ---
+Skill | Description | Proficiency
+Conflict Classification | Distinguishing terminology conflicts (Ontology resolves), temporal conflicts (timeline analysis), credibility conflicts (evidence weighing), from genuine knowledge conflicts (human needed) | Expert
+Precedent Application | Finding and applying prior conflict resolutions that match the current conditions — documented case law | Expert
+Evidence Weighing | Scoring source credibility, recency, and coverage to recommend which position wins | Expert
+Decision Package Construction | Building structured human escalation packages with both sides, evidence, recommendation, and a specific answerable question | Advanced
+Resolution Propagation | Updating all affected nodes and triggering re-validation after a resolution is applied | Advanced
+
+--- Table 55 ---
+Skill | Description | Proficiency
+Terminology Harmonization | Resolving whether Refund, Reversal, and Return mean the same thing or different things in context | Expert
+Cross-Domain Language Bridging | Maintaining the map between domain vocabularies — Payments 'authorization' vs Identity 'permission grant' | Expert
+Weasel Word Enforcement | Preventing ambiguous language from entering the Knowledge Graph — should, usually, typically are never permitted | Expert
+Ontology Evolution Management | Managing vocabulary evolution as NSA introduces new concepts and Legacy terms get deprecated — nothing disappears silently | Advanced
+New Term Integration | Checking if new terms are synonyms for existing terms before creating duplicate nodes | Advanced
+
+--- Table 56 ---
+Skill | Description | Proficiency
+Graduation Criteria Enforcement | Applying: confidence >= MEDIUM, multi-source OR human reviewed, not run-specific, connected to existing node | Expert
+Pre-Write Conflict Checking | Running Guardian and Conflict Resolver before any write — nothing enters KG with unresolved conflict | Expert
+Pattern Promotion | Detecting when a new write triggers the 3+ threshold for pattern crystallization | Advanced
+Lineage Stamping | Attaching immutable provenance to every node: run, agent, source, timestamp, confidence. Never editable — only appendable. | Expert
+Enrichment Triggering | Signaling Curator and Ontology Agent to run on new nodes — implicit connections found, terminology checked | Advanced
+
+--- Table 57 ---
+Seed Layer — Organizational Baseline (pre-loaded once) | Domain ontology — business vocabulary across all domains. Industry regulatory baseline — PCI-DSS, GDPR, SOX, TCPA. NSA capability registry — what NSA can do at launch. Legacy system map — known modules, known patterns. Skills Registry — all pre-built organizational tools and parsers. These are the house pantry ingredients the kitchen always has.
+Cross-Application Ingestion Layer (pre-loaded per domain) | Prior BRDs from other applications (Postpaid, Prepaid, other Legacy apps) — indexed and queryable. Jira epic and story libraries from all applications in the domain — encoded requirements ready to reuse. Journey maps already produced by human BA teams — pre-validated candidates for Agent 2. Business rules already decoded from other apps — pre-validated candidates for Agent 3. Known NSA gaps from prior migrations — Agent 4 starts knowing what already failed. Prior decisions and their rationale — Agent 5 has precedents before it sees its first conflict.
+Discovery Layer (built through migration runs) | Component-specific journeys and rules discovered per run. Gaps classified and resolved per component. Decisions and precedents earned through analysis. New patterns crystallized from observations across components and applications.
+Skills Contribution Layer (built through agent runs) | New tools, parsers, and extractors built by agents during runs. Staged for Skills Registry contribution after validation. Versioned and made available to all future agents. Skills mature from EXPERIMENTAL to STABLE to PROVEN through usage across runs.
+Evolution Layer (maintained continuously by Curator) | Ontology updates as language evolves and NSA introduces new concepts. NSA capability map updated as NSA platform grows. Regulatory baseline updated as compliance rules change. Pattern nodes refined as more observations arrive. Skills promoted in maturity as usage proves them.
+
+--- Table 58 ---
+PRE-MIGRATION — Knowledge Layer seeded /     Postpaid BRDs ingested: 340 journeys, 890 rules indexed /     Jira story library ingested: 2,400 stories across 6 domains /     Skills Registry loaded: 14 pre-built domain tools available /     Agents start warm — not cold /  /   Run 1 — Component A (Legacy) /     Pre-run: 8 journeys pre-staged from Postpaid match /     Agent 2 validates 6 of 8 — reuses them directly /     Discovers 4 new journeys not in any prior app /     All graduates to KG. Run time: significantly reduced. /  /   Run 3 — Component C /     Chef serves: 4 journeys already known from Run 1 + Postpaid /     2 NSA gaps already documented with resolutions /     Run saves ~50% re-discovery effort vs cold start /     Finds 2 new journey variants → graduates → KG richer /  /   Run 8 — Component H /     Pattern node created: 3rd component to hit this NSA gap /     Flagged as SYSTEMIC NSA limitation — architecture alerted /     Skills Registry gains a new proven NSA gap handler tool /  /   New Application — Prepaid Migration Begins /     KL already has 200+ journeys, 600+ rules from Legacy migration /     Prepaid agents start with full Legacy domain knowledge /     Shared journeys validated not re-discovered /     First Prepaid run faster than Run 3 of Legacy was /  /   Post Migration — Year 2 /     Maintenance agent queries for bug context /     Chef serves full lineage in seconds — rule, decision, AC, code /     No archaeological dig. No tribal knowledge needed. /  /   Year 3 — New Product Feature /     New dev team receives entire enterprise behavior model /     Builds on it, deposits back into it /     The brain never stops growing
+
+--- Table 59 ---
+Design Agent needs | Journey flows (screen states and transitions), actor and role definitions (access model and views), business rules (UI/UX constraints), data fields (form and display design), gap register (where NSA differs), edge cases (error states that cannot be missed).
+Architecture Agent needs | System dependencies (integration points), data model gaps (schema design), computational business rules (service design), journey entry points (API contract design), NFRs implicit in rules (performance and scale hints).
+Development Agent needs | Acceptance criteria (implementation targets), business rules in structured form (logic to code directly), data field mappings (transformation layer specification), API gap register (what to build vs configure).
+QA Agent needs | Journey inventory (test scenario generation), AC document (test case writing), edge cases and error paths (negative testing), business rules catalog (rule validation tests), regression suite gap report (coverage analysis).
+DevOps / Release Agent needs | Dependency map (deployment sequencing), risk register (rollback planning), regulatory flags (compliance gates before release).
+
+--- Table 60 ---
+INTAKE /   Migration request received. Component name and domain identified. /        | /        v /   ORCHESTRATOR ACTIVATES /   Initializes state store. Queries Knowledge Layer for prior context. /   Injects KL hits into context summary. /        | /        v /   AGENT 1 — DISCOVERY & SCOPING /   Locates all artifacts. Scans repository. Maps dependencies. /   Defines scope boundaries. Seeds ontology. Writes handoff notes. /        | /        +───────────────────────+ /        |                       | /        v                       v /   AGENT 2                 AGENT 3 /   JOURNEY MAPPING         BUSINESS RULES /   (runs in parallel)      (runs in parallel) /   Maps all journeys        Extracts all rules /   Mines test suites        Normalizes language /   Detects conflicts        Maps rules to journeys /   Writes handoff           Writes handoff /        |                       | /        +───────────────────────+ /                    | /                    v /   AGENT 4 — GAP ANALYSIS /   Depends on Agents 2 AND 3 completing. /   Maps journeys and rules to NSA. Classifies every gap. /   Scores risk. Flags blocking gaps. Writes handoff. /                    | /                    v /   AGENT 5 — SYNTHESIS, CONFLICT RESOLUTION & BRD LOCK /   Phase 1: Deep audit of all four artifacts /   Phase 2: Autonomous conflict resolution /   Phase 3: Human loop for unresolvable conflicts /            <--- iterative until all resolved ---> /   Phase 4: BRD assembly and lock /                    | /        +-----------+-------------+ /        |                         | /        v                         v /   AGENT 6                   AGENT 7 /   ACCEPTANCE CRITERIA       DEPENDENCY & RISK /   (runs in parallel)        (runs in parallel) /   Converts journeys          Maps all dependencies /   and rules to ACs           Scores all risks /   Gherkin format             Regulatory flags /   Regression gap report      Risk register /        |                         | /        +----------+--------------+ /                   | /                   v /   ORCHESTRATOR — FINAL ASSEMBLY /   Pulls all agent outputs. Assembles unified BRD. /   Human-readable + Machine-readable versions. /   Version stamps and locks. /                   | /                   v /   KNOWLEDGE LAYER — GRADUATION /   Graduation Agent reviews all kl_write_staged events. /   Guardian checks boundaries. Conflict Resolver clears pre-write conflicts. /   Ontology Agent harmonizes language. /   Permanent knowledge written to Knowledge Graph. /   Curator begins continuous maintenance. /                   | /                   v /   LOCKED BRD + ENRICHED KNOWLEDGE LAYER /   Ready for downstream SDLC agents: /   Design | Architecture | Development | QA | DevOps
+
+--- Table 61 ---
+Agent DNA | The base schema every agent carries — identity, cognitive model, domain knowledge, skills, house rules, pipeline position, tools, and instruction layers
+Base Instructions | Hardcoded cognitive behavior in an agent's DNA — constant, not overridable at runtime
+BRD | Business Requirements Document — the foundation artifact for a Legacy component migration
+Chef Agent | The Knowledge Layer agent that dynamically composes and serves knowledge tailored to the calling agent's task and appetite
+Confidence Inheritance | When knowledge from one application is reused in another — confidence is inherited but annotated. HIGH from Postpaid becomes MEDIUM in a new component until validated in the new context.
+Cross-Application Knowledge | Journey maps, business rules, gap findings, and decisions earned from migrating one application that are made available to agents working on another application in the same domain
+Domain Knowledge Block | The section of Agent DNA that defines what an agent intrinsically knows about its business domain — Legacy patterns, NSA model, regulatory baseline, known risks — before reading a single artifact
+Domain Patterns | Known behavioral signatures of a domain in Legacy systems — e.g. payments always have a settlement batch, identity uses session-based auth. Pre-loaded into agents before they start.
+Context Graph | A dynamically assembled subgraph of the Knowledge Graph constructed specifically for one task at one moment
+Context Summary | Layer 1 of the State Store — the briefing document every agent reads on activation
+Curator Agent | The always-on Knowledge Layer agent that maintains graph health, detects conflicts, discovers relationships, and crystallizes patterns
+Event Log | Layer 2 of the State Store — append-only, immutable audit trail of every action and finding in a BRD run
+Graduation | The quality-gated process by which run-specific findings in the State Store become permanent knowledge in the Knowledge Graph
+Guardian Agent | The always-on boundary enforcer — runs before every read and write to the Knowledge Graph
+Handoff Notes | The brief written by each agent for the next — key findings, watch-outs, suggested focus, confidence flags
+House Rules | Non-negotiable cognitive guardrails applied by every agent — don't rush, depth calibration, assumption discipline, etc.
+Human Loop | The controlled pause where Agent 5 surfaces a decision package to a human reviewer — only for conflicts beyond autonomous resolution
+is_kl_candidate | Event log flag indicating this finding should be considered for graduation to the Knowledge Layer
+Knowledge Layer (KL) | The living knowledge organism — Knowledge Graph + internal agents — that serves as institutional memory across all migrations
+Naked Journey | A journey with no business rules attached — a coverage hole flagged by Agent 3
+NSA | New System Architecture — the target platform for the migration
+Ontology Agent | The always-on language keeper that ensures consistent terminology across all agents and all runs
+Orphaned Rule | A business rule that maps to no journey — flagged by Agent 3 as a potential coverage gap
+Pattern Node | An emergent Knowledge Graph node created when the same finding is observed 3+ times across components
+Runtime Instructions | Instructions injected by the Orchestrator into an agent at activation time — based on prior agent findings
+Server Agent | The Knowledge Layer's maître d' — always on, first point of contact, presents the menu, routes requests, flags proactively
+State Store | The working memory for one BRD run — Context Summary + Event Log
+Test Suite Mining | The process by which Agent 2 reads regression suites and test cases as encoded journey specifications — the goldmine hook
+Skills Registry | The organizational catalogue of pre-built tools, parsers, extractors, and domain-specific capabilities. Every agent checks here before building any capability. New tools contributed back after each run. Skills mature from EXPERIMENTAL to STABLE to PROVEN.
+
+--- Table 62 ---
+Need | Library
+Clone / read local repo | GitPython pip install gitpython
+Repo structure analysis | gitparse pip install gitparse
+Mining commit history | PyDriller pip install pydriller
+
+--- Table 63 ---
+Need | Library
+Java AST parsing | tree-sitter + tree-sitter-java pip install tree-sitter
+Java AST (Python-native) | javalang pip install javalang
+Pattern-based rule extraction | Semgrep pip install semgrep
+
+--- Table 64 ---
+Need | Approach
+Parse Java Selenium test files | tree-sitter-java + javalang
+Extract test method names and structure | javalang
+No Gherkin layer exists | —
+
+--- Table 65 ---
+Need | Library
+PDF, Word, HTML parsing | langchain-unstructured + unstructured pip install langchain-unstructured unstructured
+Lightweight PDF only | pdfplumber pip install pdfplumber
+Word docs only | python-docx pip install python-docx
+
+--- Table 66 ---
+Need | Library
+Local vector store | ChromaDB pip install chromadb
+Embeddings | langchain + anthropic embeddings or sentence-transformers
+
+--- Table 67 ---
+Need | Library
+Inter-agent state | LangGraph state built-in
+Event log | SQLite via Python stdlib import sqlite3
+
+--- Table 68 ---
+Need | Library
+Pipeline orchestration | LangGraph pip install langgraph
+LLM calls | anthropic pip install anthropic
+LangChain utilities | langchain + langchain-anthropic pip install langchain langchain-anthropic
+
+--- Table 69 ---
+Need | Library
+Word doc generation | python-docx pip install python-docx
+JSON schema validation | jsonschema pip install jsonschema
+
+--- Table 70 ---
+Need | Library
+Agent tracing | LangSmith via langsmith pip install langsmith
+
+--- Table 71 ---
+Need | Library
+YAML config parsing | PyYAML pip install pyyaml
+Environment variables | python-dotenv pip install python-dotenv
+Mermaid diagram generation | Pure Python string generation
+CLI HITL interface | Python built-in input()
+Rich CLI display | rich pip install rich
+
+--- Table 72 ---
+Component | Use
+Java AST parser | tree-sitter + javalang cover it
+Repo scanner | gitpython + gitparse cover it
+Document parser | unstructured covers it
+Vector store | ChromaDB covers it
+Pattern rule detector | Semgrep covers it
+Embeddings | sentence-transformers covers it

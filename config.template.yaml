@@ -1,0 +1,198 @@
+# ═══════════════════════════════════════════════════════════════
+# SDLC AGENT — config.yaml
+# Fill this in before running the pipeline.
+# All paths should be absolute paths or relative to project root.
+# ═══════════════════════════════════════════════════════════════
+
+# ── Project Identity ──────────────────────────────────────────
+# A human-readable label for this pipeline run.
+# Used in logs, run IDs, and artifact filenames.
+# Example: "OrderMgmt_ShopMore" or "PaymentsRefactor_v2"
+project_name: ""
+
+# ── Hierarchy ─────────────────────────────────────────────────
+# epic_name: The SERVICE-level grouping. This becomes the top-level
+#   KB folder. Think of it as the domain or service name.
+#   Example: "OrderManagement", "Payments", "Identity", "Catalog"
+epic_name: ""
+
+# feature_name: The SPECIFIC WORK being done within that service.
+#   This becomes the second-level KB folder.
+#   Example: "ShopMore", "RefundFlow", "GuestCheckout"
+feature_name: ""
+
+# release_id: A label for the sprint or release cycle.
+#   All features built in the same sprint share this ID.
+#   The context graph uses this to show sibling features.
+#   Example: "R2026_Q2_01" or "Sprint_42" or "v2.3.0"
+release_id: ""
+
+# ── Paths ─────────────────────────────────────────────────────
+# repo_path: Absolute path to your local source code repository.
+#   The Code Agent reads from and writes to this path.
+#   Example (macOS/Linux): "/home/dev/repos/my-project"
+#   Example (Windows):     "C:/Users/dev/repos/my-project"
+#   Leave blank for greenfield (no existing repo).
+repo_path: ""
+
+# kb_root_path: Where the KB folder structure will be created.
+#   Agent artifacts, BRDs, stories, and graphs are stored here.
+#   Recommended: create a "KB" folder inside the sdlc-agent project.
+#   Example: "./KB" (relative) or "/home/dev/KB" (absolute)
+kb_root_path: "./KB"
+
+# ── LLM Configuration ─────────────────────────────────────────
+# llm_provider: Which LLM API to use.
+#   Values: "anthropic" | "copilot"
+#   Requires the matching key in .env (ANTHROPIC_API_KEY or GITHUB_TOKEN)
+llm_provider: "anthropic"
+
+# llm_model: Specific model to use.
+#   Anthropic options: "claude-sonnet-4-6" | "claude-haiku-4-5-20251001"
+#   Copilot options:   "gpt-4o" | "gpt-4-turbo"
+#   Recommendation: use sonnet for quality, haiku for speed/cost during dev.
+llm_model: "claude-sonnet-4-6"
+
+# ── Interface Mode ────────────────────────────────────────────
+# ui_mode: How the pipeline interacts with you.
+#   Values: "cli" | "streamlit"
+#   cli:       All interaction via terminal. Simpler. Works everywhere.
+#   streamlit: Browser UI at localhost:8501. Visual. Better for demos.
+ui_mode: "cli"
+
+# ── Human-in-the-Loop (HITL) Mode ────────────────────────────
+# hitl_mode: Controls whether the pipeline waits for human approval
+#   at defined gates or auto-approves everything.
+#   Values: "wait_for_input" | "auto_approve"
+#   wait_for_input: Pipeline pauses at each gate. You review and approve.
+#                   Recommended for real use.
+#   auto_approve:   Pipeline never pauses. All gates auto-approved.
+#                   Use for demos or testing the full pipeline quickly.
+hitl_mode: "wait_for_input"
+
+# ── Clarification Mode ────────────────────────────────────────
+# How the Clarification Agent asks you questions about the requirement.
+#   Values: "interactive" | "file_based"
+#   interactive: Questions appear one at a time in terminal or Streamlit.
+#                You type answers in real time.
+#   file_based:  Agent writes all questions to KB/{epic}/{feature}/clarification.txt
+#                You open the file, add your answers, save it, then press Enter.
+#                Good for complex requirements where you want to think before answering.
+clarification_mode: "interactive"
+
+# ── Code Generation Mode ──────────────────────────────────────
+# Controls how much automation to apply to code generation.
+#   Values: "full" | "md_only" | "direct"
+#   full:    Step 1 — generate code_plan.md for your review.
+#            Step 2 — after your approval, generate actual code files.
+#            Recommended. Gives you full visibility before any code is written.
+#   md_only: Agent only generates code_plan.md. You write the code yourself
+#            using the plan as a guide. No actual code files are generated.
+#   direct:  Skip the plan review. Agent generates actual code immediately.
+#            Use only when you fully trust the agent output.
+#   Note: You can override this at runtime when the agent asks.
+code_gen_mode: "full"
+
+# ── Git Configuration ─────────────────────────────────────────
+# git_enabled: Whether the Git Agent runs Git operations.
+#   Values: true | false
+#   true:  Git Agent creates branches, commits, pushes, generates PRs.
+#          Requires git to be installed and repo_path to be a Git repo.
+#   false: Git steps are documented in the log but not executed.
+#          Code files are still written to repo_path.
+git_enabled: true
+
+# git_remote_url: URL of the remote repository for push/PR operations.
+#   Only used when git_enabled: true.
+#   Example: "https://github.com/your-org/your-repo.git"
+#   Leave blank to commit locally only (no push).
+git_remote_url: ""
+
+# git_default_branch: The main branch name in your repository.
+#   Git Agent targets this branch for merge after review.
+#   Common values: "main" | "master" | "develop"
+git_default_branch: "main"
+
+# git_branch_prefix: Prefix for feature branches created by the Git Agent.
+#   Branch name format: {prefix}/{epic_name}/{feature_name}/{task_id}
+#   Example prefix "feature" creates: feature/OrderManagement/ShopMore/TASK-001
+git_branch_prefix: "feature"
+
+# ── Testing Configuration ─────────────────────────────────────
+# test_framework: Test runner the Sanity Agent uses.
+#   Values: "pytest" | "jest" | "none"
+#   pytest: Python projects. Runs pytest in repo_path.
+#   jest:   JavaScript/Node projects. Runs jest in repo_path.
+#   none:   Skip test execution. AC validation only (static check).
+test_framework: "pytest"
+
+# test_directory: Where test files are located within the repo.
+#   Relative to repo_path.
+#   Example: "tests" | "test" | "src/__tests__"
+test_directory: "tests"
+
+# ── Artifact Naming ───────────────────────────────────────────
+# artifact_prefix: Prefix applied to all generated artifact filenames.
+#   Format: {brand}_{epic}_{feature} — but brand is optional.
+#   If you have a brand: "TW_OrderMgmt_ShopMore"
+#   If no brand:         "OrderMgmt_ShopMore"
+#   Leave blank to auto-generate from epic_name and feature_name.
+artifact_prefix: ""
+
+# ── Context Graph Milestones ──────────────────────────────────
+# Which pipeline steps trigger a context graph SVG snapshot.
+# These are the agent IDs that trigger SVG generation on completion.
+# Default: three snapshots at the key milestones described in architecture.
+# You can add or remove agents from this list.
+context_graph_milestones:
+  - "context"              # Snapshot #1: after KB lookup, before BRD
+  - "plan"                 # Snapshot #2: after plan sign-off
+  - "release"              # Snapshot #3: after full run completes
+
+# ── Phase ─────────────────────────────────────────────────────
+# phase: Deployment phase. Controls which storage and integration
+#   adapters are active.
+#   Values: "local" | "apex"
+#   local: Phase 1 POC. All storage is local files. No Apex connection.
+#   apex:  Phase 2. Tickets pushed to Apex via MCP. (Not yet implemented.)
+phase: "local"
+
+# ── Phase 2 Placeholders (do not fill in for Phase 1) ─────────
+# These fields are reserved for Phase 2 Apex integration.
+# Leave blank. They are read by agents but ignored when phase: local.
+apex_mcp_url: ""
+apex_epic_template_id: ""
+apex_story_template_id: ""
+apex_defect_template_id: ""
+confluence_url: ""
+
+# ── Logging ───────────────────────────────────────────────────
+# log_level: Verbosity of run log output.
+#   Values: "debug" | "info" | "warn"
+#   debug: Every tool call and LLM prompt/response logged. Verbose.
+#   info:  Agent actions and key decisions logged. Recommended.
+#   warn:  Only warnings and errors logged. Minimal output.
+log_level: "info"
+
+# ── RAG Configuration ─────────────────────────────────────────
+# Enables retrieval-augmented generation for the BRD and Context agents.
+# The source_dir is walked at `python main.py init`; MD and .extracted.txt
+# files are chunked, embedded, and stored in a local ChromaDB collection.
+# Re-ingestion is idempotent (content-hash guarded). Force a rebuild with
+# `python main.py rag-rebuild`.
+rag:
+  enabled: true
+  source_dir: "./SDLC_Folder"             # Folder containing SDLC reference docs + example BRDs
+  index_path: "./KB/_rag/chroma"          # Where ChromaDB persists its index
+  collection_name: "sdlc_kb"              # ChromaDB collection name
+  embedding_provider: "openai"            # openai | sentence_transformers
+  embedding_model: "text-embedding-3-small"  # Model id for the chosen provider
+  top_k: 5                                # Default number of chunks retrieved per query
+  chunk_size: 1200                        # Chunk size in characters (markdown-aware)
+  chunk_overlap: 200
+
+# ── BRD Export Formats ────────────────────────────────────────
+# markdown is always produced during generation (needed for versioning + HITL review).
+# docx and pdf are produced only on the signed artifact, for stakeholder delivery.
+brd_export:
+  formats: ["md", "docx", "pdf"]           # Any subset of md / docx / pdf

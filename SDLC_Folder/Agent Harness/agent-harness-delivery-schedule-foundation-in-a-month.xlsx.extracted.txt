@@ -1,0 +1,102 @@
+=== XLSX: agent-harness-delivery-schedule-foundation-in-a-month.xlsx ===
+Sheets: ['Schedule', 'Gantt', 'Resource levels', 'Milestones', 'Scope and assumptions']
+
+
+----- Sheet: Schedule (16x6) -----
+Agent Harness - Enterprise SDLC Agentic Suite |  |  |  |  | 
+Six-month schedule with the foundation compressed to one month: 12 two-week sprints, weeks 1-22. Two parallel foundation squads in sprints 1-2, Gate A at end of week 4. |  |  |  |  | 
+Sprint | Month | Phase | Sprint theme | Committed deliverables | Demonstration to stakeholders
+S1 | M1 | Foundation | Foundation build, part 1 | Workflow state machine and run tracking; agent and skill registry (MVP); tool gateway with allowlist; model and tool router; connect pilot repo and approved docs; access approvals raised before sprint 1 | One agent executes one task across two tools, fully traced
+S2 | M1 | Foundation | Foundation build, part 2 and Gate A | Knowledge store and graph schema frozen; ingest code, PRDs, ADRs and tests; provenance and access control; Grounded Context package; human approval gate as reusable primitive; audit trail | Request in, grounded context out, human approves, audit shows all of it. Gate A cleared
+S3 | M2 | POC | Stages 0-1 Understand | Code and dependency analysis; runtime and config analysis; business rule extraction; reconstructed BRD and dependency graph; intake to signed BRD | Pilot repository becomes a reviewed BRD and context map
+S4 | M2 | POC | Stages 2-3 Build | Story breakdown and acceptance criteria; code generation for small reviewable changes; branch, commit, PR; independent code review; static and security checks | Signed BRD becomes a backlog and a pull request
+S5 | M3 | POC | Stages 4-5 Verify and handoff | Unit test generation and execution; coverage measurement; quality gates; release notes and QA handoff package; graph updated after the run | Full pipeline demo: request to QA-ready build and handoff
+S6 | M3 | Pilot | Domain A controlled use | Domain A onboarding of real repositories; policy configuration and training; three to five real work items; baseline versus pilot measurement. Gate B at sprint end | Domain A uses the suite on live work with human gates
+S7 | M4 | Harden | Reliability and workflow state | Retry, timeout and recovery on every workflow; tool permission tightening; failure handling and escalation; runbook v1 | A failed run recovers without manual intervention, evidenced in the trace
+S8 | M4 | Harden | Swarm, councils and security | Swarm activation and council approval flow; budget enforcement; security, privacy and IP controls tested; audit completeness review | Governed multi-agent run with approval, cost and performance visible; security test report
+S9 | M5 | Scale | Domain B onboarding | Gate C production clearance at sprint start; Domain B repositories onboarded; reusable onboarding package; Domain B team trained | Second domain running the pipeline with reuse from Domain A, not a rebuild
+S10 | M5 | Harden | Operational backlog and hardening | Contingency sprint: carries any slippage from the compressed foundation or the stage sprints, plus priority hardening items | Slippage absorbed, or additional hardening scope delivered
+S11 | M6 | Scale | Measure across domains | Cycle time and quality delta across both domains; autonomy threshold proposal; next-wave backlog with integrations and further domains | Gate D: benefit evidence and a funded next wave
+S12 | M6 | Scale | Scale preparation | Onboarding automation for domain three; support model and knowledge refresh process; prioritise the next wave | Scale-ready release and next-wave backlog
+
+----- Sheet: Gantt (31x28) -----
+Gantt - relative weeks (foundation in one month) |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 
+Foundation occupies weeks 1-4 only. Bars by task; diamonds-style markers for gates: A week 4, B week 12, C week 17, D weeks 21-22. |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 
+Task | Owner | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19 | 20 | 21 | 22 |  |  |  | 
+Foundation: Sprint 1: orchestrator, tool gateway, routing | Tech lead |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 
+Foundation: Sprint 1: registry and trace capture | Engineer A |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | Dev | Test | Prod
+Foundation: Sprint 2: knowledge store and graph schema | Data engineer |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | Demo ready version | Golden Copy
+Foundation: Sprint 2: ingest, provenance, access control | Data engineer |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 
+Foundation: Sprint 2: Grounded Context and approval primitive | Tech lead |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 
+Foundation: Sprint 2: guardrails and audit trail | Engineer A |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 
+POC: Sprint 3: Stage 0 reverse engineering | Engineer A |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 
+POC: Sprint 3: Stage 1 requirements | Engineer B |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 
+POC: Sprint 4: Stage 2 planning | Engineer B |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 
+POC: Sprint 4: Stage 3 development | Engineer A |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 
+POC: Sprint 5: Stage 4 verification | QA engineer |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 
+POC: Sprint 5: Stage 5 release and handoff | Engineer B |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 
+Pilot: Sprint 6: Domain A onboarding and live work | Domain expert |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 
+Harden: Sprint 7: reliability and recovery | Engineer A |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 
+Harden: Sprint 7: runbook and operability | Tech lead |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 
+Harden: Sprint 8: swarm and council flow | Tech lead |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 
+Harden: Sprint 8: security and privacy testing | Security reviewer |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 
+Harden: Sprint 8: budget and telemetry enforcement | Engineer B |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 
+Scale: Gate C: production clearance | Governance |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 
+Scale: Sprint 9: Domain B onboarding | Engineer B |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 
+Scale: Sprint 9: reusable onboarding package | Tech lead |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 
+Harden: Sprint 10: contingency and operational backlog | Team |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 
+Scale: Sprint 11: measurement across both domains | PM/PO |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 
+Scale: Sprint 12: scale preparation and next wave | Tech lead |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 
+Milestones |  |  |  |  | Gate A |  |  |  |  |  | Demo |  | Gate B |  |  |  |  | Gate C |  |  |  | Gate D |  |  |  |  | 
+Resource level (FTE) |  | 5 | 5 | 6 | 6 | 6.5 | 6.5 | 7 | 7 | 7 | 7 | 7 | 7 | 7 | 7 | 7 | 7 | 6.5 | 6.5 | 6 | 6 | 5 | 4 |  |  |  | 
+Peak 7 FTE weeks 7-16. Foundation at 5-6 FTE across weeks 1-4; two squads in parallel, not new people. |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 
+
+----- Sheet: Resource levels (20x27) -----
+Resource levels by role (FTE per week) |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 
+Compressed foundation works by running two squads in parallel, not by adding headcount: weeks 1-4 sit at 5 to 6 FTE against a 5 to 7 band. |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 
+Role | W1 | W2 | W3 | W4 | W5 | W6 | W7 | W8 | W9 | W10 | W11 | W12 | W13 | W14 | W15 | W16 | W17 | W18 | W19 | W20 | W21 | W22 | Peak FTE | Person-weeks |  | 
+Product owner (domain) | 0.5 | 0.5 | 0.5 | 0.5 | 0.5 | 0.5 | 0.5 | 0.5 | 0.5 | 0.5 | 0.5 | 0.5 | 0.5 | 0.5 | 0.5 | 0.5 | 0.5 | 0.5 | 0.5 | 0.5 | 0.5 | 0.5 | 0.5 | 11 |  | 0.75
+Delivery manager / scrum master | 1.25 | 1.25 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1.25 | 22.5 |  | 
+Solution architect | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 0.5 | 1 | 21.5 |  | 0.25
+Knowledge graph / data engineer | 0 | 0 | 0.5 | 0.5 | 1 | 1 | 0.5 | 0.5 | 0.5 | 0.5 | 0.5 | 0.5 | 0.5 | 0.5 | 0.5 | 0.5 | 0.5 | 0.5 | 0.5 | 0.5 | 0 | 0 | 1 | 10 |  | 
+Agent and tooling engineer A | 0.5 | 0.5 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 0.5 | 1 | 20.5 |  | 0.75
+Agent engineer B (stage work) | 0 | 0 | 0.5 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 19.5 |  | 
+QA / test engineer | 0 | 0 | 0 | 0 | 0.5 | 0.5 | 0.5 | 0.5 | 1 | 1 | 1 | 1 | 1 | 1 | 0.5 | 1 | 1 | 0.5 | 1 | 1 | 0.5 | 0.5 | 1 | 14 |  | 
+Domain expert / SME | 0.5 | 0.5 | 0.5 | 0.5 | 0.5 | 0.5 | 0.5 | 0.5 | 0.5 | 0.5 | 1 | 1 | 1 | 1 | 0.5 | 0.5 | 0.5 | 1 | 1 | 1 | 0.5 | 0.5 | 1 | 14.5 |  | 
+Security and governance (part-time) | 1.25 | 1.25 | 1 | 1 | 0.5 | 0.5 | 1 | 1 | 0.5 | 0.5 | 0 | 0 | 0 | 0 | 1 | 0.5 | 0.5 | 0.5 | 0 | 0 | 0 | 0 | 1.25 | 11 |  | 
+Total FTE per week | 5 | 5 | 6 | 6.5 | 7 | 7 | 7 | 7 | 7 | 7 | 7 | 7 | 7 | 7 | 7 | 7 | 7 | 7 | 7 | 7 | 5.5 | 4.5 | 7 | 144.5 |  | 
+Notes |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 
+1. Foundation runs weeks 1-4 as two parallel squads inside the same 5 to 6 FTE band; no additional headcount. |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 
+2. Peak 7 FTE in weeks 7 to 16; taper to 4 to 5 in weeks 21 and 22. |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 
+3. Security and governance front loads into weeks 1-4 for the schema freeze and again around Gate C. |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 
+4. All figures are indicative planning assumptions, not commitments. |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 
+
+----- Sheet: Milestones (10x4) -----
+Milestones and gates (foundation in one month) |  |  | 
+Milestone | When | What is shown | Decision needed
+Sprint 1 review | End week 2 | One traced agent task across two tools; repo connected | Confirm the context schema direction before it freezes
+Gate A: foundation ready | End week 4 | Context in, human approval, complete audit trail; schema frozen | Release stage work with no schema changes allowed
+Sprint 3 review | End week 6 | Repository to BRD to backlog aka a reviewable artefact | Accept Stage 0/1 depth for the pilot
+All-stage demo | End week 10 | All six stages in one run, QA-ready handoff | Nominate real work items for Domain A
+Gate B: Domain A pilot exit | End week 12 | Measured cycle-time and quality delta on real work | Approve hardening scope; hold or release sprint 7
+Gate C: production clearance | Week 17 | Security, privacy, audit clearance; runbook | Clear production use of the suite on repositories
+Gate D: six-month review | Weeks 21-22 | Two domains live, benefit evidence, autonomy proposal | Fund next wave: integrations, further domains, autonomy
+
+----- Sheet: Scope and assumptions (18x2) -----
+Scope, exclusions and assumptions | 
+Category | Item
+Change made | Foundation compressed from 4 sprints (8 weeks) to 2 sprints (4 weeks). Total duration 26 weeks to 22 weeks, so the whole plan pulls in by a month
+How | Two foundation squads run in parallel within the same 5 to 6 FTE band: one on orchestrator, gateway and routing, one on the knowledge store, ingest and grounding. Sprint 1 and sprint 2 each carry both workstreams
+Consequence | The context schema must be settled in sprint 1. A schema change after Gate A (week 4) costs more than it did in the 8-week foundation
+Consequence | Reverse engineering starts at week 5 rather than week 9. The pilot application must be confirmed before sprint 1, not during it
+Consequence | If the foundation overruns, sprint 10 (weeks 19-20) is the contingency sprint and absorbs it; the dates then hold at 22 weeks
+Consequence | Sprint count stays at 12, so the second new month now carries operational hardening and scale preparation rather than only scope
+Team | Lean band of 5 to 7 FTE; no additional headcount for the compression
+Cadence | Two-week sprints, sprint review with the domain owner every sprint
+Gate | Human approval at every agent output: agent proposes, human approves
+Excluded | Enterprise integrations: APEX, Jira, Azure DevOps, RAG or LightRAG
+Excluded | Autonomy above agent proposes, human approves; an autonomy proposal is produced, not implemented
+Excluded | A third and further application domain beyond scale preparation
+Assumption | Tool access and security approvals are granted before sprint 1 starts; this is now a precondition of the plan
+Risk | Compressed foundation is the highest schedule risk in the plan; the parallel squads depend on two people who can each own a workstream
+Lever | If the foundation cannot hold four weeks, restore one sprint and accept a 24-week plan rather than adding people at the last minute

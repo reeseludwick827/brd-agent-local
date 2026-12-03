@@ -1,0 +1,877 @@
+=== PPTX: BRD_Agent_In_Action.pptx ===
+Slides: 25
+
+
+----- Slide 1 -----
+AGENTIC SDLC  ·  WALKTHROUGH
+Inside a BRD Agent
+How nine cooperating agents read a codebase and write the business
+requirements document nobody ever wrote
+9
+specialist agents
+66
+sub-agent skills
+5
+deterministic tool families
+1
+locked, traceable BRD
+Step-by-step: who does what, with which tools, and what comes out
+[NOTES] Framing: this is not a prompt trick. It is an engineered pipeline of specialist agents with deterministic tools, hand-offs and a locked output artifact.
+
+----- Slide 2 -----
+THE ONE-MINUTE VERSION
+From a repository to a signed-off BRD
+Point the pipeline at a component. It reads everything a human analyst would — then writes what they would have written.
+INPUT
+Source code repositories
+Automated test suites
+Configuration & feature flags
+Decision tables / rules assets
+Wiki pages & issue-tracker history
+No pre-existing requirements. That is the point.
+THE PIPELINE
+1  Discover & scope
+2  Map journeys   ∥   3  Extract rules
+4  Analyse gaps
+5  Synthesise, resolve & LOCK
+6  Write acceptance criteria   ∥   7  Score risk
+8  Publish reports
+9  Sync to knowledge base
+OUTPUT
+Human-readable BRD document
+Machine-readable BRD (JSON)
+Business-rules catalogue
+Gherkin acceptance criteria
+Risk, gap & dependency registers
+Indexed knowledge base
+The shift
+Requirements stop being an artefact someone remembers to write, and become a product of the system itself — regenerated on demand, every time the code changes.
+~8.8 min
+average generation time per component
+~$0.07
+AI inference cost per component
+~117 hrs
+the manual equivalent, per component
+100%
+of findings traceable to a source file
+Agentic BRD Generation  ·  Illustrative walkthrough  ·  Confidential
+2
+[NOTES] If the audience only sees one slide, this is it.
+
+----- Slide 3 -----
+WHY AN AGENT, NOT A PROMPT
+“Couldn’t you just ask a model to write the BRD?”
+We tried. A single prompt produces a plausible document. A BRD has to be a correct one.
+1
+It doesn’t fit
+A single component spans tens of thousands of lines across many repositories, plus tests, config and wiki pages. No single prompt can hold it — and a model that cannot see the whole system invents the missing half.
+2
+Different questions, different expertise
+A business analyst asks about journeys. A QA engineer reads a test suite as evidence. A compliance reviewer hunts for regulated data. One generalist prompt asks none of these questions well.
+3
+Extraction must be deterministic
+Which endpoints exist, which branch conditions exist, which tests cover what — these are facts, parsed by tools. Ask a model to guess them and you get confident fiction.
+4
+The output has to be defensible
+Every rule carries its source file, its corroborating test, and a confidence score. Conflicts are resolved by a fixed precedence, not by whatever the model said last.
+So the work is split.
+Nine agents, each with a narrow brief, a tool belt, a house-rule set and a signed output — coordinated by an orchestrator that enforces order, parallelism and quality gates.
+Agentic BRD Generation  ·  Illustrative walkthrough  ·  Confidential
+3
+
+----- Slide 4 -----
+THE MAP
+The whole pipeline
+Sequential where dependencies demand it, parallel where they don’t, gated where quality is at stake.
+ORCHESTRATOR   ·   state hand-offs   ·   event log   ·   parallel gates   ·   confidence thresholds   ·   audit trail
+INGEST
+DISCOVER
+EXTRACT
+RECONCILE & LOCK
+PUBLISH
+WHAT IT READS
+Code repositories
+Test suites
+Config & feature flags
+Decision tables
+Wiki pages & specs
+Issue-tracker history
+No requirements document exists. That is the premise.
+1
+Discovery &
+Scoping
+scope · artefact catalogue · dependency map · test inventory
+GATE
+Is there test evidence to trust?
+Sets the confidence ceiling for everything downstream.
+run in parallel
+2
+Journey Mapping
+journeys · actors · test coverage · conflicts
+3
+Business Rules
+rules · decision tables · regulatory flags
+4
+Gap Analysis
+gap register · blocking gaps · risk scores
+5
+Synthesis,
+Resolution & LOCK
+22 sub-agents · resolves conflicts · assembles, scores and versions the BRD
+6
+Acceptance Criteria
+7
+Risk & Dependency
+run in parallel
+8
+Reports & Summaries
+9
+Knowledge Base Sync
+Read it left to right.
+Steps 1–4 gather evidence · step 5 locks the authoritative BRD · steps 6–9 make it usable.
+Agentic BRD Generation  ·  Illustrative walkthrough  ·  Confidential
+4
+[NOTES] Walk left to right. Emphasise the gate after step 1, the two parallel pairs, and step 5 as the lock point.
+
+----- Slide 5 -----
+HOW ONE AGENT WORKS
+Anatomy of a single agent
+Every one of the nine follows the same activation contract — which is what makes the output auditable.
+ACTIVATION FLOW  ·  identical for all nine
+1
+Read context
+inherits the run state and every prior finding
+2
+Apply house rules
+corroborate · log assumptions · declare confidence
+3
+Review hand-off notes
+what the previous agent flagged as open
+4
+Check pending human input
+picks up answers to earlier escalations
+5
+Do the work
+tools extract facts → the model reasons over them
+6
+Write artefacts + events
+JSON to the knowledge base, event to the audit log
+7
+Write hand-off notes
+open items, warnings, confidence for the next agent
+WHAT AN AGENT IS MADE OF
+Persona
+“Senior analyst, systems thinker, skeptical reader.” Sets what it notices.
+Sub-agent skills
+A named checklist of narrow jobs — each independently switchable.
+Tool belt
+Deterministic extractors, reached through interfaces so tools swap freely.
+House rules
+Corroborate, log assumptions, declare confidence, flag ambiguity.
+Output contract
+A strict JSON schema — downstream agents must be able to parse it.
+Escalation policy
+What it may resolve itself, and what must go to a human.
+THE UNIT OF OUTPUT — not a paragraph, a claim with provenance
+# every finding an agent emits carries its own evidence and doubt
+{ "rule_id": "R-014", "statement": "Requests from an unsupported region are rejected before pricing runs",
+"source": ["service/EligibilityService.java:118", "config/regions.yaml"], "corroborated_by": ["RegionValidatorTest#rejectsUnsupported"],
+"confidence": "HIGH", "regulatory_flag": false, "journeys": ["J-02", "J-05"], "assumptions": [] }
+Agentic BRD Generation  ·  Illustrative walkthrough  ·  Confidential
+5
+
+----- Slide 6 -----
+THE TOOL BELT
+Tools find the facts. The model does the thinking.
+The split is deliberate: anything that can be parsed is parsed, so the model is never asked to guess.
+DETERMINISTIC  ·  tools, run first
+Repository scanner
+file tree, ownership, change history, module boundaries
+AST / code parser
+endpoints, call stacks, branch conditions, validators
+Pattern scanner
+known rule shapes: guards, thresholds, state checks
+Test-suite miner
+behaviour encoded in assertions — the richest source of truth
+Document & table parser
+wiki pages, specs, decision-table spreadsheets
+Vector / knowledge store
+retrieval of everything learned on previous runs
+GENERATIVE  ·  reasoning, runs second
+Interpretation
+what this branch condition means in business language
+Corroboration
+does the test evidence agree with the documentation?
+Conflict resolution
+two sources disagree — which wins, and why
+Synthesis
+assembling findings into a coherent, non-contradictory document
+Translation
+technical rule → plain English a business owner can approve
+Judgement
+confidence scoring and what to escalate to a human
+WHY IT MATTERS
+Facts come from parsers, so they are reproducible. Judgement comes from the model, so it is explainable. Cost stays in cents because the model reads structured extracts — not entire repositories.
+PLUGGABLE BY DESIGN
+Agents call interfaces, never implementations. Any tool — or model — can be swapped in configuration. A tool that isn’t available yet returns empty and the pipeline continues, degraded but honest.
+Agentic BRD Generation  ·  Illustrative walkthrough  ·  Confidential
+6
+
+----- Slide 7 -----
+STEP BY STEP
+The Run
+Nine agents, in order — what each one reads, does, uses and produces
+Agentic BRD Generation  ·  Illustrative walkthrough  ·  Confidential
+7
+
+----- Slide 8 -----
+STEP 1 OF 9  ·  THE INVESTIGATOR
+Discovery & Scoping Agent
+Establishes what this component is, where its edges are, and what evidence exists to work from.
+READS  ·  hand-off in
+Run configuration — component, repository set, branch
+The repository file tree itself
+Build files, configuration, feature flags
+Any documentation that happens to exist
+Test directories and naming conventions
+Persona: a systems thinker who treats documentation as a hypothesis, not a fact.
+SUB-AGENT SKILLS  ·  6 activated
+Intake parser
+Repository scanner
+Artefact locator
+Dependency mapper
+Test inventory builder
+Scope boundary writer
+WRITES  ·  artefacts out
+scope_definition
+in / out / deferred, assumptions
+artefact_catalog
+every file, typed and rated for relevance
+dependency_map
+upstream, downstream, shared data
+test_case_inventory
+suites, types, coverage baseline
+test_case_traceability
+test → component → feature
+TOOLS
+INVOKED
+Repository scanner
+AST parser
+Document parser
+Wiki / issue-tracker loader
+Scope reasoning
+deterministic extraction — facts are parsed, not guessed
+model reasoning — interpretation and judgement
+SAMPLE OUTPUT  ·  scope_definition.json  (illustrative, anonymised)
+{ "component_name": "Eligibility Qualification Service",
+"domain": "customer order eligibility",  "description": "Exposes eligibility decisions for orders, upgrades and add-on services",
+"in_scope": ["16 eligibility endpoints", "13 validators", "rules-engine integration", "response/error contract"],
+"out_of_scope": ["pricing", "inventory reservation"],   "confidence": "HIGH",
+"assumptions": [{ "statement": "Region list in config is authoritative", "risk_if_wrong": "false rejections", "owner": "service owner" }] }
+Agentic BRD Generation  ·  Illustrative walkthrough  ·  Confidential
+8
+
+----- Slide 9 -----
+QUALITY GATE  ·  AFTER STEP 1
+Before going further: is there evidence to trust?
+The gate decides how confidently the rest of the pipeline is allowed to speak.
+TEST DISCOVERY GATE
+Do automated tests exist for this component — and if so, of what kind and how much?
+TESTS FOUND
+Test suites become primary evidence
+Journeys mined from assertions
+Rules corroborated against tests
+Confidence ceiling: HIGH
+NO TESTS FOUND
+Pipeline continues — but says so
+Findings capped at MEDIUM confidence
+Coverage gaps logged as risks
+Test seeding becomes a deliverable
+Why a gate at all?
+Because the honest answer to “how sure are you?” depends on what evidence existed. The gate turns that into a property of the document instead of a footnote nobody reads — a BRD built without test evidence is still useful, but it is never presented as verified.
+GATE RECORD  ·  written to the audit log
+{ "gate": "test_discovery", "test_assets_found": true, "test_count": 19, "suites": 4,
+"types": { "unit": 11, "integration": 5, "api": 3 }, "coverage_baseline": 0.87,
+"decision": "PROCEED_WITH_TEST_EVIDENCE", "confidence_ceiling": "HIGH" }
+Agentic BRD Generation  ·  Illustrative walkthrough  ·  Confidential
+9
+
+----- Slide 10 -----
+STEP 2 OF 9  ·  RUNS IN PARALLEL WITH STEP 3
+Journey Mapping Agent
+Reconstructs how the system is actually used — including the paths nobody documented.
+READS  ·  hand-off in
+scope_definition from step 1
+test_case_inventory from step 1
+Source code: entry points and controllers
+Test suites: assertions and fixtures
+Any process documentation found
+Persona: an analyst who assumes the undocumented path is the one that will break in production.
+SUB-AGENT SKILLS  ·  10 activated
+Actor extractor
+Entry-point scanner
+Happy-path builder
+Alternate-path builder
+Role-variant detector
+Channel-variant detector
+Test-suite miner
+Journey conflict detector
+Journey gap detector
+Journey inventory writer
+The test-suite miner is the highest-yield skill: assertions encode behaviour that no document ever captured.
+WRITES  ·  artefacts out
+journey_map
+happy paths, alternates, error paths
+actors
+users, systems, external callers
+test_journey_coverage
+which journeys tests actually prove
+journey_conflicts
+where two sources disagree
+undocumented_journeys
+found in code or tests only
+TOOLS
+INVOKED
+AST parser
+Test-suite miner
+Repository scanner
+Journey reconstruction
+Conflict detection
+deterministic extraction — facts are parsed, not guessed
+model reasoning — interpretation and judgement
+SAMPLE OUTPUT  ·  journey_map.json  (illustrative, anonymised)
+{ "journey_id": "J-02", "name": "Port an existing service in from another provider",
+"actor": "Consumer via mobile app",  "trigger": "Customer submits existing service identifier",
+"steps": ["Eligibility endpoint called", "Authorisation validator checks portability", "Compliance rules fire",
+"Regulatory waiting window evaluated", "Decision returned: ELIGIBLE or DEFER with reason"],
+"evidence": ["PortInFlowTest#deferredWhenWindowOpen"],  "documented_elsewhere": false,  "confidence": "HIGH" }
+Agentic BRD Generation  ·  Illustrative walkthrough  ·  Confidential
+10
+
+----- Slide 11 -----
+STEP 3 OF 9  ·  RUNS IN PARALLEL WITH STEP 2
+Business Rules Extraction Agent
+Turns conditionals, thresholds, decision tables and flags into rules a business owner can read and approve.
+READS  ·  hand-off in
+scope_definition from step 1
+artefact_catalog from step 1
+Source code: validators and guards
+Configuration, feature flags, thresholds
+Decision tables and rules-engine assets
+Persona: a rules analyst who distrusts any rule that only one source mentions.
+SUB-AGENT SKILLS  ·  8 activated
+Code rule extractor
+Config rule extractor
+Document rule extractor
+Decision-table reader
+Rule normaliser
+Rule de-duplicator
+Rule–journey linker
+Regulatory flagger
+A rule is only accepted once a second, independent source agrees — code plus table, or code plus test.
+WRITES  ·  artefacts out
+business_rules
+catalogue, each with source and evidence
+decision_tables
+condition → outcome matrices, verified
+regulatory_flags
+personal data, financial, consent, audit
+rule_test_coverage
+rules proven by a test vs. unproven
+orphaned_rules
+rules mapped to no known journey
+TOOLS
+INVOKED
+Pattern scanner
+AST parser
+Decision-table reader
+Document parser
+Plain-English translation
+De-duplication
+deterministic extraction — facts are parsed, not guessed
+model reasoning — interpretation and judgement
+SAMPLE OUTPUT  ·  business_rules.json  +  an extracted decision table (illustrative, anonymised)
+{ "rule_id": "R-041", "plain_english": "An order originating from a partner channel is routed to the external-transfer
+flow, regardless of account status",   "type": "routing",   "criticality": "HIGH",   "confidence": "HIGH",
+"source": ["rules/order-flow-type.table (row 9)", "service/FlowTypeResolver.java:61"],  "corroborated_by": ["FlowTypeResolverTest#partnerChannel"] }
+decision table, extracted verbatim:   channel=PARTNER · provider=ANY → EXTERNAL_TRANSFER   ·   channel=RETAIL · provider=OWN → INTERNAL_TRANSFER
+Agentic BRD Generation  ·  Illustrative walkthrough  ·  Confidential
+11
+
+----- Slide 12 -----
+STEP 4 OF 9
+Gap Analysis Agent
+Compares what the system does against what the target architecture, the tests and the documentation claim.
+READS  ·  hand-off in
+journey_map from step 2
+business_rules from step 3
+test_journey_coverage from step 2
+dependency_map from step 1
+Target-state specification, where one exists
+Persona: a migration architect looking for the thing that will surface late and cost the most.
+SUB-AGENT SKILLS  ·  7 activated
+Target-spec parser
+Journey → target mapper
+Data-field mapper
+Rule compatibility checker
+Gap classifier
+Risk scorer
+Gap register writer
+Classification is fixed, not free-form: CLEAN MAP · TRANSFORM NEEDED · MISSING · DEFERRED.
+WRITES  ·  artefacts out
+gap_analysis
+every gap, classified and scored
+gap_register
+owner, severity, recommended action
+blocking_gaps
+must be resolved before migration
+test_gap_analysis
+behaviour with no test proving it
+coverage_matrix
+journeys × rules × tests
+TOOLS
+INVOKED
+AST parser
+Specification parser
+Schema diff
+Gap classification
+Impact scoring
+deterministic extraction — facts are parsed, not guessed
+model reasoning — interpretation and judgement
+SAMPLE OUTPUT  ·  gap_register.json  (illustrative, anonymised)
+{ "gap_id": "GAP-001", "title": "Feature-flag governance", "classification": "TRANSFORM_NEEDED", "severity": "HIGH",
+"finding": "Six flags alter externally visible eligibility behaviour with no documented owner or retirement date",
+"business_impact": "A flag flipped without review silently changes customer-facing decisions",
+"recommended_action": "Register each flag with an owner, an intended lifetime and a rollback test",  "confidence": "HIGH" }
+Agentic BRD Generation  ·  Illustrative walkthrough  ·  Confidential
+12
+
+----- Slide 13 -----
+STEP 5 OF 9  ·  THE HARD PART
+Synthesis, Conflict Resolution & BRD Lock
+Four agents have produced findings that partly disagree. This agent makes them one authoritative document.
+DETECT
+5 sub-agents
+Cross-agent conflict detector
+Coverage gap detector
+Confidence chain validator
+Assumption dependency mapper
+Terminology harmoniser
+RESOLVE
+5 sub-agents
+Evidence weigher
+Pattern-based resolver
+Patch dispatcher
+Patch validator
+Knowledge-base resolver
+ESCALATE
+4 sub-agents
+Decision package builder
+Human router
+Response ingester
+BRD section updater
+ASSEMBLE
+4 sub-agents
+Section assembler
+Narrative writer
+Structured BRD writer
+Consistency final check
+LOCK
+3 sub-agents
+Confidence scorer
+Lock gate
+BRD version stamper
+IT CAN SEND WORK BACK
+When a conflict is traceable to a specific upstream mistake, this agent dispatches a correction to the responsible sub-agent and re-validates the fix. The pipeline is a loop where it needs to be, not a one-way conveyor.
+AND ONLY THEN DOES IT LOCK
+The lock gate refuses to stamp a BRD with unresolved blocking conflicts, orphaned rules, or confidence below threshold. A locked BRD is versioned and becomes the reference other agents may build on.
+Agentic BRD Generation  ·  Illustrative walkthrough  ·  Confidential
+13
+
+----- Slide 14 -----
+STEP 5 CONTINUED  ·  HOW DISAGREEMENT IS SETTLED
+Synthesis is a rule, not a vibe
+Two sources conflict on almost every component. What matters is that resolution is predictable.
+PRECEDENCE, FIXED IN ADVANCE
+Test evidence
+it runs in production — it is ground truth
+≻
+Business rule in code
+it is what the system actually enforces
+≻
+Documented journey
+it is what someone intended, once
+AND EVERY ACCEPTANCE CRITERION IS DERIVED, NOT WRITTEN
+Business rule
+GIVEN
++
+Journey step
+WHEN
++
+Test / gap closure
+THEN
+= one verifiable
+acceptance criterion
+A REAL RESOLUTION, AS IT APPEARS IN THE DOCUMENT
+CONFLICT  C-07   Journey J-04 says an unlocked item is always eligible.
+Rule R-018 and test SuiteB#rejectsForeignLock say it is rejected when locked to another provider.
+RESOLUTION       Test evidence prevails → journey J-04 amended; rule R-018 retained; an exception branch added to the journey.
+DECISION LOGGED  rationale, sources, timestamp, confidence 0.91  →  written into the BRD, not just the log.
+Agentic BRD Generation  ·  Illustrative walkthrough  ·  Confidential
+14
+
+----- Slide 15 -----
+STEP 6 OF 9  ·  RUNS IN PARALLEL WITH STEP 7
+Acceptance Criteria Agent
+Converts the locked BRD into criteria a QA engineer can execute and an auditor can check.
+READS  ·  hand-off in
+The locked BRD from step 5
+business_rules from step 3
+gap_analysis from step 4
+The existing regression suite
+Persona: a QA lead who will not accept a criterion that cannot be executed.
+SUB-AGENT SKILLS  ·  7 activated
+Journey → criterion converter
+Rule → criterion converter
+Criterion de-duplicator
+Coverage gap checker
+Gherkin formatter
+Regression suite comparator
+Test case seeder
+Nothing here is invented: each criterion cites the rule, journey and test it came from.
+WRITES  ·  artefacts out
+acceptance_criteria
+every journey and rule, covered
+acceptance_criteria.feature
+executable Gherkin
+regression_gap_report
+criteria no existing test covers
+new_test_suggestions
+seeded tests for the gaps
+traceability_matrix
+criterion → rule → journey → test
+TOOLS
+INVOKED
+Test-suite parser
+Coverage diff
+Criterion generation
+De-duplication
+deterministic extraction — facts are parsed, not guessed
+model reasoning — interpretation and judgement
+SAMPLE OUTPUT  ·  acceptance_criteria.feature  (illustrative, anonymised)
+Feature: Transfer-in eligibility
+Scenario: Transfer is deferred while the regulatory waiting window is open   # from R-018 + J-02 + SuiteB#deferredWhenWindowOpen
+Given an existing service identifier still active with another provider
+And the regulatory waiting window has not elapsed
+When the eligibility decision is requested
+Then the decision is DEFER   And the reason code identifies the waiting window   And no charge is raised
+Agentic BRD Generation  ·  Illustrative walkthrough  ·  Confidential
+15
+
+----- Slide 16 -----
+STEP 7 OF 9  ·  RUNS IN PARALLEL WITH STEP 6
+Risk & Dependency Agent
+Answers the questions a delivery owner asks before committing: what could go wrong, and what does this touch?
+READS  ·  hand-off in
+The locked BRD from step 5
+gap_analysis from step 4
+dependency_map from step 1
+regulatory_flags from step 3
+Persona: a delivery owner who has been burned by an undocumented dependency before.
+SUB-AGENT SKILLS  ·  7 activated
+System dependency mapper
+Data dependency mapper
+Team / vendor dependency mapper
+Regulatory & compliance scanner
+Risk assessor
+Risk register writer
+Dependency register writer
+WRITES  ·  artefacts out
+risk_register
+likelihood × business impact, scored
+dependency_register
+callers, callees, shared data, vendors
+regulatory_exposure
+personal data, consent, audit trail
+single_points_of_failure
+and the fallback that is missing
+open_questions
+what only a human can answer
+TOOLS
+INVOKED
+AST parser
+Document parser
+Dependency graph
+Risk scoring
+Compliance reasoning
+deterministic extraction — facts are parsed, not guessed
+model reasoning — interpretation and judgement
+SAMPLE OUTPUT  ·  risk_register.json  (illustrative, anonymised)
+{ "risk_id": "RISK-002", "severity": "CRITICAL", "category": "availability",
+"statement": "Three eligibility endpoints depend on a single external verification provider with no documented fallback",
+"likelihood": "MEDIUM",  "business_impact": "Eligibility decisions fail closed — customers are blocked from ordering",
+"evidence": ["integration/VerificationClient.java:44", "no circuit-breaker configuration found"],  "mitigation": "Define degraded-mode policy and cache last-known-good" }
+Agentic BRD Generation  ·  Illustrative walkthrough  ·  Confidential
+16
+
+----- Slide 17 -----
+STEP 8 OF 9
+Report & Summarisation Agent
+One body of findings, written four times — because an executive, an architect and a tester need different documents.
+READS  ·  hand-off in
+Locked BRD from step 5
+acceptance_criteria from step 6
+risk & dependency registers from step 7
+business_rules and decision tables from step 3
+All confidence scores and open items
+SUB-AGENT SKILLS  ·  6 activated
+Narrative composer
+Executive summariser
+Rules-BRD specialist
+Cross-reference validator
+Reading-guide builder
+Formatting & QA pass
+Same facts, four audiences — the executive summary is generated from the document, never written separately.
+WRITES  ·  artefacts out
+BRD document
+full narrative, all sections, cross-linked
+Executive summary
+decisions, risks, next steps
+Rules BRD
+decision tables, validator chains, walkthroughs
+Stakeholder reading guide
+what to read, by role, with time estimates
+Machine-readable BRD
+for downstream agents
+TOOLS
+INVOKED
+Template renderer
+Cross-reference checker
+Narrative writing
+Executive summarisation
+deterministic extraction — facts are parsed, not guessed
+model reasoning — interpretation and judgement
+SAMPLE OUTPUT  ·  executive summary opening  (illustrative, anonymised)
+KEY METRICS   16 endpoints  ·  13 validators  ·  38 business rules  ·  67 normalised eligibility checks
+200+ error codes mapped  ·  13 external integrations  ·  87% test coverage  ·  19 automated scenarios
+STATUS        Deployment ready, with 3 tactical operational improvements recommended
+OPEN ITEMS    1 critical dependency risk without a documented fallback  ·  6 feature flags without owners
+Agentic BRD Generation  ·  Illustrative walkthrough  ·  Confidential
+17
+
+----- Slide 18 -----
+STEP 9 OF 9  ·  WHY THE SECOND RUN IS CHEAPER
+Knowledge Base Sync Agent
+Files everything so the next component starts from what this one learned — the part that makes it compound.
+READS  ·  hand-off in
+Every artefact produced in steps 1–8
+Existing knowledge base contents
+Naming and taxonomy conventions
+Prior runs of the same component
+SUB-AGENT SKILLS  ·  8 activated
+Artefact collector
+Canonicaliser
+Metadata enricher
+Registry builder
+Knowledge-graph builder
+Cross-domain link detector
+Vector indexer
+Ingestion auditor
+This is why cost per component falls with every run: the knowledge layer accumulates.
+WRITES  ·  artefacts out
+artefact_registry
+searchable index of every artefact
+knowledge_graph
+journeys ↔ rules ↔ tests ↔ risks ↔ components
+cross_domain_links
+shared rules across components
+vector_index
+retrievable by later runs and other agents
+ingestion_log
+full audit trail with statistics
+TOOLS
+INVOKED
+Vector store
+Graph builder
+Schema validator
+Metadata enrichment
+Link inference
+deterministic extraction — facts are parsed, not guessed
+model reasoning — interpretation and judgement
+SAMPLE OUTPUT  ·  knowledge graph edges  (illustrative, anonymised)
+R-041  ──governs──▶  J-02        J-02  ──verified_by──▶  SuiteB#deferredWhenWindowOpen
+R-041  ──shared_with──▶  Component-C, Component-F        # the same rule enforced in three places, discovered across runs
+GAP-001 ──raises──▶ RISK-002 ──owned_by──▶ platform team        AC-118 ──derives_from──▶ R-018 + J-02
+Effect: a later component asking “does this rule already exist?” gets an answer instead of re-deriving it.
+Agentic BRD Generation  ·  Illustrative walkthrough  ·  Confidential
+18
+
+----- Slide 19 -----
+THE OUTPUT
+What Comes Out
+The artefact the nine agents exist to produce — and what it looks like in practice
+Agentic BRD Generation  ·  Illustrative walkthrough  ·  Confidential
+19
+
+----- Slide 20 -----
+THE HUMAN IN THE LOOP
+Autonomous where it can be, escalating where it must be
+The agents are not asked to be certain. They are required to say when they are not.
+RESOLVES ITSELF
+Duplicate rules stated differently in two places
+Journey present in tests but not in documentation
+Terminology drift between sources
+A gap whose classification the evidence settles
+Logged with rationale — visible, but not blocking.
+FLAGS AND CONTINUES
+A rule with regulatory or compliance smell
+A rule that maps to no known journey
+A journey with no verifiable outcome
+Any finding below the confidence floor
+Marked in the document as needing validation, so nothing is silently assumed.
+STOPS AND ASKS
+Scope boundary genuinely undeterminable
+A conflict evidence cannot settle
+A blocking gap that changes delivery scope
+Overall confidence below the lock threshold
+A decision package is prepared: options, trade-offs, and the sources behind each.
+The economics of review.
+Because escalations are structured and rare, human effort concentrates where judgement is genuinely required — a review measured in hours, on a document that would otherwise have taken weeks to write. Reviewers spend their time deciding, not transcribing.
+Agentic BRD Generation  ·  Illustrative walkthrough  ·  Confidential
+20
+
+----- Slide 21 -----
+THE DELIVERABLE
+What the generated BRD actually contains
+A real generated document, anonymised. Fourteen sections, every one traceable to a source.
+1  Executive summary
+decisions, metrics, status
+2  Component overview
+purpose, stack, deployment profile
+3  Architecture & design
+flow, patterns, dual-path strategy
+4  Interface catalogue
+16 endpoints, purpose, validators, rules, error codes
+5  Call-stack documentation
+end-to-end paths, upstream callers, downstream deps
+6  Validation framework
+13 validators, order, latency budgets
+7  Business rules
+38 rules + verbatim decision tables, by category
+8  Error-code directory
+200+ codes mapped to outcomes
+9  Integration map
+critical path, secondary, cache & fallback
+10  Risks
+3 critical, 3 high — scored and evidenced
+11  Gaps
+classified, owned, with recommended actions
+12  User journeys
+happy, compliance, business-rule and simple paths
+13  Acceptance criteria
+executable Gherkin, traced to rules and tests
+14  Deployment readiness
+go / no-go with conditions
+And it is versioned.
+The document carries update logs — what was enriched, from which source, on which date, and why a value that was previously missing is now populated. A BRD that regenerates is a BRD that stays true, which is the difference between documentation and a living specification.
+Agentic BRD Generation  ·  Illustrative walkthrough  ·  Confidential
+21
+
+----- Slide 22 -----
+FOLLOW ONE THREAD
+One rule, from source file to acceptance criterion
+This is the chain that makes the output defensible — and it exists for every finding in the document.
+1
+A branch in the code
+step 1 · 3
+A guard clause inside a validator rejects the request when the item is locked to another provider.
+2
+A rule, in plain English
+step 3
+R-018 — “An item locked to another provider is not eligible for transfer.” Two sources agree.
+3
+A journey it governs
+step 2
+J-04 transfer request — the rule fires at step 3 of five, before any charge is raised.
+4
+A conflict, resolved
+step 5
+The documented journey claimed always-eligible; test evidence prevailed and the journey was amended.
+5
+An executable criterion
+step 6
+GIVEN locked to another provider · WHEN eligibility is requested · THEN NOT_ELIGIBLE with a reason code.
+6
+A graph edge, reusable
+step 9
+R-018 is now known to be enforced in three components — discovered once, reused thereafter.
+Ask any question of this document — “where did this come from?” — and the answer is a file, a line and a test.
+Agentic BRD Generation  ·  Illustrative walkthrough  ·  Confidential
+22
+
+----- Slide 23 -----
+EVIDENCE
+What it produced, and what it cost
+Measured across a real enterprise estate of services and repositories. Figures anonymised.
+280
+business journeys recovered
+range 3–42 per component
+1,612
+business rules extracted
+range 10–187 per component
+327
+existing tests mapped back
+to the journeys they prove
+8.78 min
+average generation time
+per component, end to end
+MANUAL, PER COMPONENT
+~117 hours
+A four-role team — developer, analyst, QA engineer, domain expert — working together for weeks. And none of the knowledge transfers to the next component.
+WITH THE AGENT PIPELINE
+~9 min + ~$0.07
+Plus a focused human review measured in hours, not weeks — and a knowledge base that makes the next component cheaper than this one.
+Validated, not assumed.
+Generated journeys were cross-referenced against existing regression suites, and generated rules were evaluated against sampled historical production defects — asking whether each rule described the defect and would have resolved it. Judged against reality, not a rubric.
+Agentic BRD Generation  ·  Illustrative walkthrough  ·  Confidential
+23
+
+----- Slide 24 -----
+WHAT IT UNLOCKS
+The BRD is not the destination — it is the foundation
+Because the output is machine-readable, other agents can consume it without a human translating first.
+1
+Test coverage analysis
+Compares the existing suite against the BRD and finds what was never tested.
+IMPACT   Higher quality · less regression effort
+2
+Accessibility test generation
+Generates accessibility scenarios from documented journeys — a capability that does not exist today.
+IMPACT   Net-new capability
+3
+New-feature development
+Uses the BRD as the requirement reference, and generates its tests alongside the code.
+IMPACT   Faster cycle · fewer regressions
+4
+Automated flow recovery
+Pulls flow requirements from the BRD to re-run failed business processes correctly.
+IMPACT   Protects customer experience
+The end state.
+Design, build, test and release agents all working from one shared, machine-readable specification of what the system must do — richer every time it is regenerated.
+Agentic BRD Generation  ·  Illustrative walkthrough  ·  Confidential
+24
+
+----- Slide 25 -----
+WHAT TO TAKE AWAY
+Three things worth remembering
+1
+It is engineering, not prompting
+Nine specialist agents, 66 named skills, deterministic tools, fixed conflict precedence and a lock gate. That structure is what makes the output trustworthy.
+2
+Every claim carries its evidence
+A rule without a source file and a corroborating test does not enter the document. Confidence is stated, not implied.
+3
+It compounds
+Each run enriches a shared knowledge base, so the next component costs less than the last — and the BRD becomes the specification the rest of the SDLC builds on.
+Requirements, regenerated on demand — from the system that already knows the answer.
+25

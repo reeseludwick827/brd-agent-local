@@ -1,0 +1,105 @@
+{
+  "template_version": "1.0",
+  "deprecated": true,
+  "canonical_schema": "brd_schema.json",
+  "sections": [
+    {
+      "id": "goals",
+      "title": "Goals",
+      "required": true,
+      "prompt": "What are the primary business and user goals this feature must achieve? List 3-5 specific, measurable goals.",
+      "min_items": 2
+    },
+    {
+      "id": "user_personas",
+      "title": "User Personas",
+      "required": true,
+      "prompt": "Who are the users of this feature? For each persona include: name, role, primary goal, pain point this feature solves.",
+      "min_items": 1
+    },
+    {
+      "id": "success_metrics",
+      "title": "Success Metrics",
+      "required": true,
+      "prompt": "How will we measure success? List specific, quantifiable metrics with target values where possible.",
+      "min_items": 2
+    },
+    {
+      "id": "scope",
+      "title": "In Scope",
+      "required": true,
+      "prompt": "What is explicitly included in this feature? Be specific.",
+      "min_items": 1
+    },
+    {
+      "id": "out_of_scope",
+      "title": "Out of Scope",
+      "required": true,
+      "prompt": "What is explicitly NOT included in this feature? List items that could cause scope creep if not called out.",
+      "min_items": 1
+    },
+    {
+      "id": "actors",
+      "title": "Actors",
+      "required": true,
+      "prompt": "List all human users, system actors, and external services that interact with this feature. For each: name, type (human/system/external), role.",
+      "min_items": 1
+    },
+    {
+      "id": "user_journeys",
+      "title": "User Journeys",
+      "required": true,
+      "prompt": "Describe each user journey through this feature. For each journey include: name, actor, trigger, steps (numbered), expected outcome, error paths.",
+      "min_items": 1
+    },
+    {
+      "id": "business_rules",
+      "title": "Business Rules",
+      "required": true,
+      "prompt": "List all business rules that govern this feature. Format each rule as: ID | Plain English statement | Condition | Outcome.",
+      "min_items": 1
+    },
+    {
+      "id": "api_structure",
+      "title": "API Structure",
+      "required": false,
+      "prompt": "Describe the API contracts needed for this feature. For each endpoint: method, path, request payload, response payload, error codes.",
+      "min_items": 0
+    },
+    {
+      "id": "acceptance_criteria",
+      "title": "Acceptance Criteria",
+      "required": true,
+      "prompt": "Write acceptance criteria in Given/When/Then format. One AC per user journey and per business rule. Cover happy path, error paths, and edge cases.",
+      "min_items": 2
+    },
+    {
+      "id": "dependencies",
+      "title": "Dependencies",
+      "required": true,
+      "prompt": "List all technical dependencies (services, APIs, databases) and team dependencies (other teams that must deliver something for this feature to work).",
+      "min_items": 0
+    },
+    {
+      "id": "risks",
+      "title": "Risks",
+      "required": true,
+      "prompt": "List risks to delivery. For each: description, likelihood (HIGH/MEDIUM/LOW), impact (HIGH/MEDIUM/LOW), mitigation.",
+      "min_items": 0
+    },
+    {
+      "id": "assumptions",
+      "title": "Assumptions",
+      "required": true,
+      "prompt": "List all assumptions made. These are populated from the assumption_registry.json produced by the Clarification Agent.",
+      "min_items": 0
+    },
+    {
+      "id": "references",
+      "title": "References",
+      "required": false,
+      "prompt": "List all prior artifacts referenced in producing this BRD — parent BRDs, prior feature BRDs, external documents.",
+      "min_items": 0
+    }
+  ]
+}

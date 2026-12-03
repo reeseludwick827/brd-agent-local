@@ -1,0 +1,94 @@
+{
+  "comment": "Keyword-matched canned answers used by scripts/demo_run.py to drive the clarification agent headlessly. The first match wins. Lowercase keyword matching against the generated question text.",
+  "answers": [
+    {
+      "keywords": ["points calculation", "calculation method", "earning calculation", "how points are earned", "how are points"],
+      "answer": "Points are calculated at order confirmation on the subtotal AFTER discounts but BEFORE tax, shipping, and gift-card charges. Formula: floor(subtotal_after_discount * tier_multiplier). The tier multiplier used is the customer's tier at the moment of order placement."
+    },
+    {
+      "keywords": ["financial compliance", "liability reporting", "accounting treatment", "balance sheet"],
+      "answer": "Points liability is recorded at $0.01 per outstanding confirmed point. Finance receives a monthly aging report with month-over-month deltas. Breakage (expired or forfeited points) is recognized as revenue on the day the points expire or the account closes."
+    },
+    {
+      "keywords": ["integration", "confirm integration", "service integration", "api"],
+      "answer": "Integration is via published REST endpoints for Checkout Service (apply/revoke points), Customer Profile Service (read enrollment/tier/consent), Payment Service (final payable), Email Notification Service (template IDs 801-806), and a nightly ETL push to the Data Warehouse. No existing service is rewritten; all contact is via plugin interface or pub/sub topic."
+    },
+    {
+      "keywords": ["tier change", "tier downgrade points", "downgrade impact", "lose points", "keep points"],
+      "answer": "Tier status and points balance are decoupled. A tier downgrade does NOT reduce the customer's existing points balance. The downgrade only changes the multiplier applied to future earnings. Pending and confirmed point balances carry over across tier changes."
+    },
+    {
+      "keywords": ["mobile app", "mobile-specific"],
+      "answer": "Deferred to R2027_Q4. For this release, mobile orders earn and redeem using the same web rules via the existing shared checkout API."
+    },
+    {
+      "keywords": ["partner", "partnership", "co-brand"],
+      "answer": "Out of scope for R2027_Q2. No partner-brand earning until a separate initiative is approved."
+    },
+    {
+      "keywords": ["gift card"],
+      "answer": "Gift-card purchases do not earn points and cannot be paid for with points. This is a hard constraint carried into acceptance criteria."
+    },
+    {
+      "keywords": ["fraud", "abuse", "duplicate account", "referral abuse"],
+      "answer": "Deduplicate referrals by (billing address + payment instrument fingerprint). If a duplicate is detected, the referral bonus is withheld from both parties and the event is logged for the Fraud team to review within 72 hours."
+    },
+    {
+      "keywords": ["csr", "customer service", "manual adjust"],
+      "answer": "Every CSR adjustment requires a reason-code from an enumerated list (goodwill, dispute, correction, retention). The log entry captures agent ID, timestamp, before/after balance, and free-text note. Adjustments over 2000 points require supervisor approval."
+    },
+    {
+      "keywords": ["csr limit", "ceiling", "maximum adjustment"],
+      "answer": "CSR adjustments are capped at 2000 points per customer per 7 days without supervisor approval. Supervisor-approved adjustments have no hard ceiling but are audited monthly."
+    },
+    {
+      "keywords": ["gdpr", "ccpa", "privacy", "consent", "data retention"],
+      "answer": "Enrollment is opt-in with explicit consent. Points data is retained for 7 years after account closure for tax/audit, then purged. Right-to-delete requests zero the balance and anonymize the history. Birthday field is optional and never required to earn tier status."
+    },
+    {
+      "keywords": ["pending", "confirmation", "14 day", "return window"],
+      "answer": "Points earned on an order are 'pending' from order placement through delivery + 14 days. The transition to 'confirmed' happens at delivery + 15 days via a daily batch job. Pending points cannot be redeemed. Pending points are visible to the customer but clearly labeled."
+    },
+    {
+      "keywords": ["return", "refund", "reversal"],
+      "answer": "If a customer returns an item in the pending window, the pending points for that item are reversed before confirmation. If the item is returned after confirmation and the customer has already redeemed, the balance goes to zero but never negative; the uncovered portion is written off and reported to Finance monthly."
+    },
+    {
+      "keywords": ["negative balance", "balance invariant"],
+      "answer": "Non-negotiable hard invariant: balance must never be negative. Any operation that would cause negative balance must be rejected with error code LOYALTY_INSUFFICIENT_POINTS and logged. This includes return-triggered reversals, which stop at zero."
+    },
+    {
+      "keywords": ["tier downgrade", "demotion", "tier drop"],
+      "answer": "Tiers are recalculated nightly based on trailing-12-month qualifying spend. A customer whose spend drops below their current tier's threshold is downgraded on the first day of the following calendar month. Customers are notified by email 7 days before the downgrade takes effect."
+    },
+    {
+      "keywords": ["enrollment", "sign up", "sign-up"],
+      "answer": "Enrollment is available at account creation, in account settings, and at checkout. Customers must agree to the loyalty program T&Cs. Enrollment is instant. Un-enrollment liquidates pending points to confirmed immediately and allows the customer 30 days to redeem before the account's points are zeroed."
+    },
+    {
+      "keywords": ["email", "notification", "transactional"],
+      "answer": "Transactional emails are triggered for: enrollment confirmation, tier change (up or down), points earned (daily digest, opt-out available), points approaching expiration (30 and 7 days out), and redemption confirmation. All emails honor the existing marketing-consent flag."
+    },
+    {
+      "keywords": ["dashboard", "customer view", "ui"],
+      "answer": "Dashboard shows: current confirmed balance, pending balance (clearly separated), current tier with a progress bar to the next tier, lifetime points earned, upcoming expirations, and the last 20 points transactions."
+    },
+    {
+      "keywords": ["admin", "marketing manager", "bonus", "multiplier"],
+      "answer": "Marketing managers can create limited-time category multipliers with: category selector, multiplier value (1.5x / 2x / 3x), start/end datetime, eligible tier filter (optional). Changes are audited and require Finance Controller approval if projected liability increase exceeds $25,000."
+    },
+    {
+      "keywords": ["finance report", "liability report", "monthly"],
+      "answer": "Finance receives a monthly points-liability report broken down by: total outstanding confirmed points, monetary liability ($0.01 per point), aging buckets (0-6, 6-12, 12-18, 18-24 months), tier distribution, and month-over-month delta. Report is generated on the first business day of each month for the prior month."
+    },
+    {
+      "keywords": ["priority", "release", "launch", "timeline"],
+      "answer": "Target R2027_Q2 production. Order of priority: (1) earning + balance tracking (foundation), (2) redemption at checkout, (3) dashboard, (4) transactional emails, (5) marketing-manager multipliers, (6) finance report."
+    },
+    {
+      "keywords": ["acceptance criteria", "testable"],
+      "answer": "Acceptance criteria must be Given/When/Then and must explicitly cover: negative-balance invariant, pending-to-confirmed transition, return-triggered reversals in both states, CSR audit trail, and tier-downgrade email timing."
+    }
+  ],
+  "fallback": "Defer to the Architect's judgment during design review. Capture as an open assumption for now."
+}

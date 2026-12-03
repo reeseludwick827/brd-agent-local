@@ -1,0 +1,653 @@
+=== PPTX: brd-agent-flow-diagrams_v1_PD.pptx ===
+Slides: 31
+
+
+----- Slide 1 -----
+The eight BRD agents, as v6.2 defines them
+Agents A1 to A8, their rules and their gates
+November 2026
+[NOTES] Open on the fact that the agents are specified and four of the nine phases are built. This deck is the agent picture, not a redesign proposal.
+
+----- Slide 2 -----
+BRD AGENTS  /  VALIDATION
+G3 checks the evidence cited by A2 and A3
+Source: BRD Agent Build Plan v6.2 (right-sized)
+1   Resolve the fact ID
+The cited fact must exist
+in the current run.
+2   Verify the quote
+Match after normalization.
+Case-sensitive, no fuzzy matching.
+3   Check the source
+Observed claims need code, config
+or an enabled test.
+All checks pass
+Keep the claim and its evidence.
+Any check fails: one repair attempt
+If still invalid, drop the claim, log why,
+and continue the run.
+A disabled test never counts. An API spec can corroborate a claim, but cannot make it observed.
+[NOTES] This is the spine. Every agent slide adds one agent to it; every gate slide shows code refusing what a model cannot prove.
+
+----- Slide 3 -----
+What this deck covers
+The eight agents and the typed hand-offs between them
+Each agent: persona, inputs, outputs
+What code checks after every agent
+How the agents are configured and versioned
+Which phases are built, next, and gated
+[NOTES] State the omission: stack packs, the Streamlit UI and the parked knowledge layer are out of scope for this deck.
+
+----- Slide 4 -----
+01
+The eight agents
+[NOTES] Transition into the agent set.
+
+----- Slide 5 -----
+BRD AGENTS  /  OVERVIEW
+Eight agents share one fact core
+Source: BRD Agent Build Plan v6.2 (right-sized)
+A1 Discovery
+A2 User paths
+A3 Rules
+A4 Gaps
+A5 Synthesis
+A6 Criteria
+A7 Risk Radar
+A8 Scribe
+Fact core
+Sources parsed once
+Agents draft requirements. Python computes confidence and decides when the BRD can be locked.
+[NOTES] Two hard rules do the work here: parse once, and the fact core runs before any agent. Say that A2 and A3 read the identical dossier so they can share a cached prefix.
+
+----- Slide 6 -----
+SKILLS  /  THE EIGHT AGENTS
+Sixteen skills write a BRD, and each one belongs to an agent
+Source: BRD Agent Build Plan v6.2 (right-sized)
+freshness_scoring
+A1
+scope_framing
+A1
+vocabulary_extraction
+A1
+ambiguity_detection
+A1 A4
+test_assertion_reading
+A2
+journey_modelling
+A2
+code_logic_reading
+A3
+config_analysis
+A3
+rule_normalisation
+A3
+regulatory_awareness
+A3 A7
+coverage_analysis
+A4
+conflict_adjudication
+A5
+confidence_reasoning
+A5
+criterion_derivation
+A6
+dependency_mapping
+A7
+narrative_framing
+A8
+BRD agent core
+A1 to A8, one fact core
+WHO OWNS WHICH PILL
+A1
+Discovery
+4 skills
+A2
+User paths
+4 skills
+A3
+Rules
+5 skills
+A4
+Gaps
+3 skills
+A5
+Synthesis
+4 skills
+A6
+Criteria
+3 skills
+A7
+Risk Radar
+3 skills
+A8
+Scribe
+3 skills
+Shared: ambiguity_detection with A4,
+regulatory_awareness with A7.
+[NOTES] Built to the reference sample's shape: a dark hub, outlined skill pills, a thin grey spoke from each pill to the hub. Every element is a native shape, so all of it is editable.
+
+The pills are skills rather than tools, and the small bold code on the right of each pill is the agent that owns it. The plan's own A3 agent-DNA sample names five skills, and four of them are here: code_logic_reading, config_analysis, rule_normalisation, regulatory_awareness. The rest are the same agent's job read off its phase text.
+
+The plan states plainly that the skills lists and the full agent DNA are not built (D24), so this is a designed view of the agents' jobs, not a build claim. The eight slides after this one give each agent its full set.
+
+Source: BRD Agent Build Plan v6.2, D24 agent-DNA sample plus the phase text for each agent.
+
+----- Slide 7 -----
+Each agent answers one question and returns a typed result
+Agent | Question it answers | Output
+A1 Discovery | What is in scope? | Scope definition
+A2 User paths | What does a user do, and what if it fails? | User-path set
+A3 Rules | What rule does the code enforce? | Rule set
+A4 Gaps | What is missing or untested? | Gaps shortfalls
+A5 Synthesis | Which rules survive, and why? | Locked BRD model
+A6 Criteria | How would a test prove this? | Acceptance criteria
+A7 Risk | What could break, and what does it depend on? | Risk and dependency registers
+A8 Reports | How do we say it in plain English? | Word BRD
+Source: BRD Agent Build Plan v6.2 (right-sized)
+[NOTES] Read the middle column only if time is short. Every output is a Pydantic model listed in the plan, which is why the hand-offs can be tested without a model.
+
+----- Slide 8 -----
+Agents read facts, not the repository
+What an agent may read
+Its dossier: facts and edges, fixed section order
+The context summary and its hand-off note
+Only the tool belt declared for it
+What an agent may write
+Findings, each carrying a fact id and a quote
+Unknowns when the facts do not settle a question
+An event per finding, as it appears
+What an agent cannot set
+Confidence, regulatory flags and precedence
+Ids, lock status and artifact names
+Any number that appears in a document
+[IMAGE embedded: Picture 8]
+[IMAGE embedded: Picture 9]
+[IMAGE embedded: Picture 10]
+Source: BRD Agent Build Plan v6.2 (right-sized)
+[NOTES] The third column is the discipline the rest of the deck depends on. Models interpret evidence; code computes conclusions.
+
+----- Slide 9 -----
+A1 Discovery scopes the service from facts it did not write
+CODE COMPUTES
+THE MODEL DECIDES
+File catalogue
+Scope in, out and deferred, with the boundary rationale
+Freshness and authority scores
+Which artifacts are strong enough to lift confidence
+Dependency map and vocabulary
+Boundary doubt becomes an Unknown for the Product Owner
+Test inventory and flags
+Output feeds every later agent's dossier
+Source: BRD Agent Build Plan v6.2 (right-sized)
+[NOTES] A1 is the cheapest agent and the highest leverage: a wrong boundary gives every later agent a thin dossier. Gate 5 asks whether the scope describes this actual service.
+
+----- Slide 10 -----
+A2 maps user paths from the test suite first
+Where it looks first
+Test assertions, for behaviour no document wrote down
+Guards, to turn each happy path into error paths
+Auth facts for actors, never an assumption
+The question it always asks
+For each happy path, what if this guard fires?
+A declared status code with no guard is an Unknown
+A feature with only a happy path is unfinished
+Persona
+The Cartographer: maps every route a user takes
+Outputs a user path set, a coverage file and assumptions
+Runs in parallel with A3 on the same dossier
+[IMAGE embedded: Picture 8]
+[IMAGE embedded: Picture 9]
+[IMAGE embedded: Picture 10]
+Source: BRD Agent Build Plan v6.2 (right-sized)
+[NOTES] The persona is one or two lines in the prompt, not a persona document. The plan deliberately keeps personas short so they cost almost no tokens.
+
+----- Slide 11 -----
+A3 Rules distrusts any rule that only one source mentions
+Rule element | Where it comes from | What the model may not do
+Condition | Every guard in the reached code | Invent a guard that is not there
+Threshold | The config value, with its fact id | Round or restate the number
+Exception | The message text, verbatim | Reword it into business language
+Decision table | The table asset, reproduced whole | Summarise or reorder the rows
+Sources | Implementation, test, doc or spec | Claim a source it cannot cite
+Persona | The Archaeologist, one line | Expand it into a persona document
+Source: BRD Agent Build Plan v6.2 (right-sized)
+[NOTES] The Archaeologist digs logic out of legacy code. Type, condition and outcome are all required, and a single-source rule says so in its own statement. This is the highest-leverage prompt in the system.
+
+----- Slide 12 -----
+A4 finds the holes; A5 decides which rules survive
+A4 GAPS
+A5 SYNTHESIS
+Coverage matrix
+User paths, rules and tests joined; untested behaviour and orphaned rules surfaced as business-framed questions
+Instincts in code
+A user path with no error path, a rule with no exception, a field with no validation, an actor with no auth story
+Merges and dedupes
+Exact anchors first, then fuzzy groups; evidence union computed in code, never by the model
+Conflict records
+Statement, evidence both sides, recommendation, risk either way, one question and an owner role
+Lock gate
+Unresolved high-risk conflict or a weak critical user path refuses the lock, and still emits a draft with blockers
+Source: BRD Agent Build Plan v6.2 (right-sized)
+[NOTES] A5 is The Adjudicator. Emphasise that escalation is asynchronous: the run never waits for a human, it ends as DRAFT_UNLOCKED and the answers are applied by re-running from A5.
+
+----- Slide 13 -----
+The last three agents derive, score, then narrate
+A6 The Verifier
+Given comes from the rule, when from the user path
+Then from the outcome plus the test that proves it
+No test means a suggested test, never an invention
+A7 The Risk Radar
+Dependency register built entirely in code
+Critical dependency with no fallback is a real finding
+Regulatory and customer-facing risks forced high in code
+A8 The Scribe
+Three narrative calls, requirements rendered verbatim
+Every number in prose must equal a computed metric
+Re-opens the Word file and counts the headings
+Sections whose agents are not built say so in one line
+[IMAGE embedded: Picture 8]
+[IMAGE embedded: Picture 9]
+[IMAGE embedded: Picture 10]
+Source: BRD Agent Build Plan v6.2 (right-sized)
+[NOTES] A6 and A7 run concurrently and are read-only over the locked model. A8 is the first human-readable demo, at Gate 8C.
+
+----- Slide 14 -----
+02
+What code checks after every agent
+[NOTES] Transition from what the agents do to what is allowed to be true once they finish.
+
+----- Slide 15 -----
+BRD AGENTS  /  RUN ORDER
+Facts first, then eight agents in a fixed order
+Source: BRD Agent Build Plan v6.2 (target sequence once all eight agents are implemented)
+PREPARE
+SCOPE
+EXTRACT
+SYNTHESIZE
+DERIVE
+REPORT
+EXPORT
+Fact core
+A1 Discovery
+A2 User paths
+A3 Rules
+A4 Gaps
+A5 Synthesis
+A6 Criteria
+A7 Risk
+A8 Scribe
+Typed export
+Repos and docs
+G3 evidence gate
+BRD lock
+Read-only
+Word BRD
+No model calls
+The pipeline runner controls the order. A2 and A3 run in parallel, as do A6 and A7.
+[NOTES] The seeded-hallucination test is written before A2 runs. If it fails, the central promise is broken and the build stops at Gate 6.
+
+----- Slide 16 -----
+Confidence is computed from sources, not asserted
+2
+Independent sources for high
+Implementation plus an enabled test
+MEDIUM
+Ceiling with no tests
+Or any claim resting on a generic pack
+LOW
+Ceiling from docs alone
+An API spec alone also flagged
+3
+High-risk assumptions kept
+The most the lock gate will carry
+Source: BRD Agent Build Plan v6.2 (right-sized)
+[NOTES] The chain rule matters as much as the ladder: a requirement cannot out-rank the rules it rests on, and a user path takes the confidence of its weakest rule.
+
+----- Slide 17 -----
+Five levels of precedence, applied in code only
+Level | Beats | Example
+Human answer | Everything | A reviewer answers the one question on a conflict
+Test | Rule, user path, doc | Only if enabled and the link to the rule is resolved
+Rule | User path, doc | The guard in the code is the behaviour
+User path | Doc | What the user actually does, step by step
+Document, spec | Nothing | Hypothesis or declared intent only
+Source: BRD Agent Build Plan v6.2 (right-sized)
+[NOTES] A test that overrides a rule is still flagged for a human: it is either a stale test or a real defect. A disabled test, or one whose link is unresolved, never overrides and the skip is logged. Spec drift is listed for review but never blocks the lock.
+
+----- Slide 18 -----
+03
+How the agents are configured
+[NOTES] Transition to the configurability, which is what makes each agent the same shape with a different belt.
+
+----- Slide 19 -----
+One config file holds only what code enforces
+Per agent in agents.yaml
+Tier, stage, depends on and feeds into
+Allowed tools, entry and exit criteria
+A confidence threshold
+Unknown or extra keys rejected
+Prompts are versioned files
+House rules at most 350 tokens
+One-line persona, at most 40 tokens
+Prompt version recorded in every trace line
+The cognitive model is off
+Written, not loaded, until Gate 6 measures it
+Adopt only on a measured gain
+Code detectors cover instincts meanwhile
+[IMAGE embedded: Picture 8]
+[IMAGE embedded: Picture 9]
+[IMAGE embedded: Picture 10]
+Source: BRD Agent Build Plan v6.2 (right-sized)
+[NOTES] This is the right-sizing decision: v6.1 planned eight DNA files and a 700-token cognitive model on every call. v6.2 keeps one file plus house rules and measures before adding prose.
+
+----- Slide 20 -----
+Each gate names the question and who answers it
+Gate | Agent built | What the gate proves
+Gate 5 | A1 scope | The scope describes this service, not a sample
+Gate 6 | A2 and A3 | Hallucinated claims are caught; rules read as business
+Gate 7 | A5 lock | Conflicts and blockers carry owners, not silence
+Gate 8A | The export | A consumer agent can work without the repo
+Gate 8C | A8 report | The Word BRD reads as one document
+Gate 9 | A4, A6, A7 | Gaps, criteria and risks all resolve to real ids
+Source: BRD Agent Build Plan v6.2 (right-sized)
+[NOTES] Every gate report is fifteen lines or fewer and stops the build until a human answers. Gate 6 is the stop that matters most.
+
+----- Slide 21 -----
+Four of nine phases are built; the agents start at Phase 5
+Built
+Fact core
+Models, ingest, packs, dossier
+Built
+OpenAPI facts
+Contracts, drift, seeding
+Phase 5
+A1 and state store
+Config, prompts, gates
+Phases 6-7
+A2, A3, A5
+The quality-making phases
+Phase 9
+A4, A6, A7
+Agents complete on Java
+Source: BRD Agent Build Plan v6.2 (right-sized)
+[NOTES] Say plainly that Phase 8A and 8C sit between 7 and 9: export first, then the Word report, then the last three agents.
+
+----- Slide 22 -----
+Start Phase 5 on the prompt that makes A3 good
+Approve Phase 5 and A3 prompt iteration at Gate 6
+Decision at the November review
+[NOTES] Close on the one lever: Phase 6 decides the quality of the whole system, so the A3 prompt is where iteration budget should go.
+
+----- Slide 23 -----
+SKILLS  /  WHAT EACH AGENT DOES
+Who does what, and where the work actually happens
+Source: BRD Agent Build Plan v6.2 (right-sized)
+AGENT
+WHAT IT IS GOOD AT
+WHAT IT RETURNS
+COST PER FEATURE
+WIRED HOW
+A1 Discovery
+Freshness and authority scoring
+Scope in, out and deferred
+1 call
+Mostly code
+A2 User paths
+Journeys from test assertions first
+Paths and requirements
+1 per feature
+Model
+A3 Rules
+Rules, decision tables verbatim
+Rules with outcome
+1 per feature
+Model
+A4 Gaps
+Gap detection from the matrix
+Unknowns with owners
+1 call
+Mostly code
+A5 Synthesis
+Merge, conflict, confidence, lock
+One requirement set
+2 calls
+Code + 2 calls
+A6 Criteria
+Given, when, then derived
+Criteria and test gaps
+About 2
+Model
+A7 Risk Radar
+Dependency and fallback scan
+Risk register
+1 call
+Code + 1 call
+A8 Scribe
+Narrative frames, numbers fixed
+The Word BRD
+3 calls
+Model
+Skills lists and the full agent DNA are parked (D24). Phase 5 ships the tool belt, house rules and a one-line persona.
+[NOTES] The skills column is the owner's reading of each agent's job taken from the plan's own phase text, not a built field. The plan states plainly that the six-block DNA schema, skills lists and domain-knowledge blocks are not built, and that the skills lists are paraphrased from the architecture document (deviation 13). Saying so on the slide keeps the claim honest while the reader is looking at it.
+
+The cost column is the plan's §1.5 per-call count for an 8-feature component: A1 1, A2 8, A3 8, A4 1, A5 2, A6 about 2, A7 1, A8 3, about 26 in total.
+
+Source: BRD Agent Build Plan v6.2 (right-sized)
+
+----- Slide 24 -----
+SKILLS  /  A1 OF 8
+A1 Discovery: The Profiler
+Source: BRD Agent Build Plan v6.2 (right-sized)
+A1
+Discovery
+The Profiler
+SKILLS ON THIS AGENT
+4
+TOOL BELT
+get_fact
+freshness_scoring
+mtime and sha, computed in code
+scope_framing
+in, out and deferred, with the boundary rationale
+vocabulary_extraction
+the terms the service actually uses
+ambiguity_detection
+an unclear boundary becomes an Unknown
+WHAT THIS BUYS THE BRD
+Keeps a stale document from outranking a current one on the same fact.
+Gives every later agent a boundary to stay inside.
+Names the service's own terms, so requirements read like the business.
+Turns a shaky boundary into an Unknown with the Product Owner as owner.
+[NOTES] A1 skill set. The pill names are the skill identifiers this deck uses for A1; the notes are the plan's own words for the job. The plan ships no per-agent skills list (D24), so treat the set as the designed view of the agent's job, not as a built field. The tool belt is read straight from config/agents.yaml.
+
+Source: BRD Agent Build Plan v6.2 (right-sized)
+
+----- Slide 25 -----
+SKILLS  /  A2 OF 8
+A2 User paths: The Cartographer
+Source: BRD Agent Build Plan v6.2 (right-sized)
+A2
+User paths
+The Cartographer
+SKILLS ON THIS AGENT
+4
+TOOL BELT
+get_fact get_code
+search_code get_tests_for
+test_assertion_reading
+the test suite is the gold mine
+journey_modelling
+happy path, then each guard firing as the error path
+role_variant_mapping
+actors from auth facts, never assumed
+requirement_emission
+functional requirements alongside the paths
+WHAT THIS BUYS THE BRD
+Recovers behaviour no document ever wrote down.
+Every happy path arrives with its error paths, not instead of them.
+Actors come from auth facts, so no role is invented.
+The paths become the functional requirements A5 merges.
+[NOTES] A2 skill set. The pill names are the skill identifiers this deck uses for A2; the notes are the plan's own words for the job. The plan ships no per-agent skills list (D24), so treat the set as the designed view of the agent's job, not as a built field. The tool belt is read straight from config/agents.yaml.
+
+Source: BRD Agent Build Plan v6.2 (right-sized)
+
+----- Slide 26 -----
+SKILLS  /  A3 OF 8
+A3 Rules: The Archaeologist
+Source: BRD Agent Build Plan v6.2 (right-sized)
+A3
+Rules
+The Archaeologist
+SKILLS ON THIS AGENT
+5
+TOOL BELT
+get_fact get_code
+search_code get_tests_for
+code_logic_reading
+every guard is a candidate rule
+config_analysis
+the config threshold is the rule's business meaning
+rule_normalisation
+decision tables reproduced verbatim
+regulatory_awareness
+flags raised, never silently resolved
+rule_journey_linkage
+which path each rule actually binds
+WHAT THIS BUYS THE BRD
+Guards become rules that trace to a line of code.
+Thresholds become stated business limits, not magic numbers.
+Decision tables appear in the BRD exactly as the business wrote them.
+Regulatory smell becomes a flag for A5 and A7, never a guess.
+Each rule says which path it binds, which is what A4 and A6 join on.
+[NOTES] A3 skill set. The pill names are the skill identifiers this deck uses for A3; the notes are the plan's own words for the job. The plan ships no per-agent skills list (D24), so treat the set as the designed view of the agent's job, not as a built field. The tool belt is read straight from config/agents.yaml.
+
+Source: BRD Agent Build Plan v6.2 (right-sized)
+
+----- Slide 27 -----
+SKILLS  /  A4 OF 8
+A4 Gaps: The Bridge Builder
+Source: BRD Agent Build Plan v6.2 (right-sized)
+A4
+Gaps
+The Bridge Builder
+SKILLS ON THIS AGENT
+3
+TOOL BELT
+get_fact
+coverage_analysis
+paths, rules and tests joined in one matrix
+completeness_instinct
+a path without an error path is incomplete
+ownership_mapping
+unowned config and orphaned rules named
+WHAT THIS BUYS THE BRD
+Shows which behaviour no test proves.
+Incomplete requirements are caught before a reviewer finds them.
+Every unknown arrives with an owner role, not just a question.
+[NOTES] A4 skill set. The pill names are the skill identifiers this deck uses for A4; the notes are the plan's own words for the job. The plan ships no per-agent skills list (D24), so treat the set as the designed view of the agent's job, not as a built field. The tool belt is read straight from config/agents.yaml.
+
+Source: BRD Agent Build Plan v6.2 (right-sized)
+
+----- Slide 28 -----
+SKILLS  /  A5 OF 8
+A5 Synthesis: The Adjudicator
+Source: BRD Agent Build Plan v6.2 (right-sized)
+A5
+Synthesis
+The Adjudicator
+SKILLS ON THIS AGENT
+4
+TOOL BELT
+get_fact
+conflict_adjudication
+raise, never pick silently
+evidence_weighing
+human, then test, then rule, then path, then doc
+confidence_reasoning
+sources in, label out, computed in code
+merge_conservation
+every input kept, merged or dropped, exactly once
+WHAT THIS BUYS THE BRD
+Two sources disagreeing becomes a decision record, not a silent pick.
+Precedence is applied the same way on every run.
+Confidence is computed from sources, so it can be defended.
+Nothing is lost between the eight agents and the lock.
+[NOTES] A5 skill set. The pill names are the skill identifiers this deck uses for A5; the notes are the plan's own words for the job. The plan ships no per-agent skills list (D24), so treat the set as the designed view of the agent's job, not as a built field. The tool belt is read straight from config/agents.yaml.
+
+Source: BRD Agent Build Plan v6.2 (right-sized)
+
+----- Slide 29 -----
+SKILLS  /  A6 OF 8
+A6 Criteria: The Verifier
+Source: BRD Agent Build Plan v6.2 (right-sized)
+A6
+Criteria
+The Verifier
+SKILLS ON THIS AGENT
+3
+TOOL BELT
+get_fact
+criterion_derivation
+GIVEN from the rule, WHEN from the path
+test_reading
+THEN cites the proving test, or the gap
+gap_flagging
+a rule with no test is flagged back to A5
+WHAT THIS BUYS THE BRD
+Every criterion traces back to a rule and a path.
+A criterion that no test proves says so, with a suggested test.
+Coverage holes go back to A5 rather than into the locked BRD.
+[NOTES] A6 skill set. The pill names are the skill identifiers this deck uses for A6; the notes are the plan's own words for the job. The plan ships no per-agent skills list (D24), so treat the set as the designed view of the agent's job, not as a built field. The tool belt is read straight from config/agents.yaml.
+
+Source: BRD Agent Build Plan v6.2 (right-sized)
+
+----- Slide 30 -----
+SKILLS  /  A7 OF 8
+A7 Risk Radar: The Sentinel
+Source: BRD Agent Build Plan v6.2 (right-sized)
+A7
+Risk Radar
+The Sentinel
+SKILLS ON THIS AGENT
+3
+TOOL BELT
+get_fact
+dependency_mapping
+integrations, entities and CODEOWNERS
+fallback_scanning
+a critical dependency with no fallback is a finding
+risk_scoring
+likelihood by impact, regulatory forced to HIGH
+WHAT THIS BUYS THE BRD
+The BRD names what this service cannot run without.
+A critical dependency with no fallback is a finding, in code.
+Regulatory and customer-facing risk can never score below HIGH.
+[NOTES] A7 skill set. The pill names are the skill identifiers this deck uses for A7; the notes are the plan's own words for the job. The plan ships no per-agent skills list (D24), so treat the set as the designed view of the agent's job, not as a built field. The tool belt is read straight from config/agents.yaml.
+
+Source: BRD Agent Build Plan v6.2 (right-sized)
+
+----- Slide 31 -----
+SKILLS  /  A8 OF 8
+A8 Scribe: The Scribe
+Source: BRD Agent Build Plan v6.2 (right-sized)
+A8
+Scribe
+The Scribe
+SKILLS ON THIS AGENT
+3
+TOOL BELT
+get_fact
+narrative_framing
+the frames, never the requirements
+requirement_preservation
+requirements and rules render verbatim
+metrics_discipline
+every number equals a computed metric
+WHAT THIS BUYS THE BRD
+The BRD reads as a document, not as a JSON dump.
+Prose cannot reword a requirement that was already validated.
+No number in the prose is written by the model.
+[NOTES] A8 skill set. The pill names are the skill identifiers this deck uses for A8; the notes are the plan's own words for the job. The plan ships no per-agent skills list (D24), so treat the set as the designed view of the agent's job, not as a built field. The tool belt is read straight from config/agents.yaml.
+
+Source: BRD Agent Build Plan v6.2 (right-sized)

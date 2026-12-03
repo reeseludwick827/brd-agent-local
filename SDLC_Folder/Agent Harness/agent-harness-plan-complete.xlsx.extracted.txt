@@ -1,0 +1,125 @@
+=== XLSX: agent-harness-plan-complete.xlsx ===
+Sheets: ['Agent groups', 'Gantt', 'Completion sequence', 'Gates', 'Resource levels', 'Scope and assumptions']
+
+
+----- Sheet: Agent groups (10x8) -----
+Agent groups - scope, completion and dependency |  |  |  |  |  |  | 
+CG1: Nov 2026. CG2–CG4: Dec 2026–Jan 2027. H1 = 1–15; H2 = 16–month-end. Shared halves require approved handoffs. |  |  |  |  |  |  | 
+Group | Agent group | Short name | Scope of the group | Starts (half-month) | Completes (half-month) | Completion criteria | Dependency
+CG-1 | System Behavioral Knowledge Engine | Context | Produces the grounded, auditable context that every downstream engine and agent reads from | 2026-11-01 00:00:00 | 2026-11-16 00:00:00 | Agent harness, tool gateway and routing live; knowledge store and graph schema frozen; baseline and requirements context packages accepted for the pilot application | Programme precondition: access and tool approvals granted before Nov 2026 H1
+CG-2 | Intent Resolution Engine | Intent | Converts a business request into an approved, estimated and committed backlog, signed off as a CKB | 2026-12-01 00:00:00 | 2026-12-16 00:00:00 | Signed CKB (Comprehensive Knowledge Base) for the request; accepted stories, acceptance criteria, estimates and sprint plan | CG-1 completion: context packages must be readable by this group
+CG-3 | Code Synthesis Engine | Build | Turns an approved sprint plan into reviewed, merge-ready code | 2026-12-16 00:00:00 | 2027-01-01 00:00:00 | Code change, pull request and independent code review report for a small, reviewable change, approved by a developer | CG-2 completion: approved sprint plan and acceptance criteria
+CG-4 | Verification and Quality Engine | Assurance | Proves the change is correct and packages it for clean handover | 2027-01-01 00:00:00 | 2027-01-16 00:00:00 | Executed tests, coverage and quality gate report, release notes and handover package, with context refreshed after the run | CG-3 completion: a pull request ready for test
+CG-5 | Domain Adoption Engine | Adoption | Puts the proven pipeline to work inside one named application domain | 2027-01-16 00:00:00 | 2027-02-01 00:00:00 | Three to five live work items completed by the domain under human approval, with baseline versus pilot measurement | CG-4 completion plus the all-group demonstration
+CG-6 | Trust and Assurance Engine | Trust | Makes the capability dependable, governable and cleared for production use | 2027-02-01 00:00:00 | 2027-03-01 00:00:00 | Recoverable workflows and operational runbook; governed multi-agent approval with budget controls; security, privacy and audit clearance | CG-5 completion: benefit evidence on real work
+CG-7 | Scale and Growth Engine | Scale | Extends proven capability to a second domain and sets the next wave | 2027-03-01 00:00:00 | 2027-03-16 00:00:00 | Second domain operating on a reusable onboarding package; benefit position across both domains; autonomy proposal and funded next-wave backlog | CG-6 completion: production clearance
+
+----- Sheet: Gantt (38x12) -----
+Agent Harness - Gantt by agent group with workstreams |  |  |  |  |  |  |  |  |  |  | 
+Columns are half-months: M1a is the first half of month 1. Bold rows are groups; indented rows are the workstreams inside each group. |  |  |  |  |  |  |  |  |  |  | 
+ |  | 2026-11-01 00:00:00 |  | 2026-12-01 00:00:00 |  | 2027-01-01 00:00:00 |  | 2027-02-01 00:00:00 |  | 2027-03-01 00:00:00 | 
+Agent group and workstreams | Completes | 2026-11-01 00:00:00 | 2026-11-16 00:00:00 | 2026-12-01 00:00:00 | 2026-12-16 00:00:00 | 2027-01-01 00:00:00 | 2027-01-16 00:00:00 | 2027-02-01 00:00:00 | 2027-02-16 00:00:00 | 2027-03-01 00:00:00 | 2027-03-16 00:00:00
+CG-1  System Behavioral Knowledge Engine | 2026-11-16 00:00:00 |  |  |  |  |  |  |  |  |  | 
+Harness, tool gateway and routing |  |  |  |  |  |  |  |  |  |  | 
+Knowledge store and graph schema |  |  |  |  |  |  |  |  |  |  | 
+Baseline and requirements context |  |  |  |  |  |  |  |  |  |  | 
+CG-2  Intent Resolution Engine | 2026-12-16 00:00:00 |  |  |  |  |  |  |  |  |  | 
+Request intake and clarification |  |  |  |  |  |  |  |  |  |  | 
+CKB assembly and sign-off |  |  |  |  |  |  |  |  |  |  | 
+Stories, estimates and sprint plan |  |  |  |  |  |  |  |  |  |  | 
+CG-3  Code Synthesis Engine | 2027-01-01 00:00:00 |  |  |  |  |  |  |  |  |  | 
+Code change generation |  |  |  |  |  |  |  |  |  |  | 
+Pull request and independent review |  |  |  |  |  |  |  |  |  |  | 
+CG-4  Verification and Quality Engine | 2027-01-16 00:00:00 |  |  |  |  |  |  |  |  |  | 
+Test execution and coverage |  |  |  |  |  |  |  |  |  |  | 
+Quality gate reporting |  |  |  |  |  |  |  |  |  |  | 
+Release notes and handover package |  |  |  |  |  |  |  |  |  |  | 
+CG-5  Domain Adoption Engine | 2027-02-01 00:00:00 |  |  |  |  |  |  |  |  |  | 
+Domain onboarding and training |  |  |  |  |  |  |  |  |  |  | 
+Live work items under human approval |  |  |  |  |  |  |  |  |  |  | 
+Baseline versus pilot measurement |  |  |  |  |  |  |  |  |  |  | 
+CG-6  Trust and Assurance Engine | 2027-03-01 00:00:00 |  |  |  |  |  |  |  |  |  | 
+Workflow recovery and runbook |  |  |  |  |  |  |  |  |  |  | 
+Governed multi-agent approval |  |  |  |  |  |  |  |  |  |  | 
+Security, privacy and audit clearance |  |  |  |  |  |  |  |  |  |  | 
+CG-7  Scale and Growth Engine | 2027-03-16 00:00:00 |  |  |  |  |  |  |  |  |  | 
+Second domain onboarding |  |  |  |  |  |  |  |  |  |  | 
+Benefit position across domains |  |  |  |  |  |  |  |  |  |  | 
+Autonomy proposal and next wave |  |  |  |  |  |  |  |  |  |  | 
+MVP Demo Gates |  |  | Gate A
+Context |  |  |  | Gate A1
+Req+Plan+ Code |  | Gate B |  | Gate C
+Reading the chart |  |  |  |  |  |  |  |  |  |  | 
+• Solid band on a group row: the half-months in which that group is active. ◆ marks the group completion half-month. |  |  |  |  |  |  |  |  |  |  | 
+• Indented rows beneath each group: the workstreams inside it, so a client partner can see what is produced and when. |  |  |  |  |  |  |  |  |  |  | 
+• Column shading alternates between halves: white band is the first half of the month, light grey band the second half. |  |  |  |  |  |  |  |  |  |  | 
+• Gates release the next engine. Gate A sits inside the System Behavioral Knowledge Engine because the schema must freeze before intent work starts. |  |  |  |  |  |  |  |  |  |  | 
+
+----- Sheet: Completion sequence (11x7) -----
+Completion sequence |  |  |  |  |  | 
+Completion: Nov 2026–Mar 2027. CG2–CG4 complete within Dec–Jan; H1 is the first half, H2 the second half of the month. |  |  |  |  |  | 
+Seq | Group | Agent group | Completion half-month | Interval | Dependency | What must be true at completion
+1 | CG-1 | System Behavioral Knowledge Engine | 2026-11-16 00:00:00 | - | Programme precondition: access and tool approvals granted before Nov 2026 H1 | Agent harness, tool gateway and routing live; knowledge store and graph schema frozen; baseline and requirements context packages accepted for the pilot application
+2 | CG-2 | Intent Resolution Engine | 2026-12-16 00:00:00 | 2 half-months | CG-1 completion: context packages must be readable by this group | Signed CKB (Comprehensive Knowledge Base) for the request; accepted stories, acceptance criteria, estimates and sprint plan
+3 | CG-3 | Code Synthesis Engine | 2027-01-01 00:00:00 | 1 half-month | CG-2 completion: approved sprint plan and acceptance criteria | Code change, pull request and independent code review report for a small, reviewable change, approved by a developer
+4 | CG-4 | Verification and Quality Engine | 2027-01-16 00:00:00 | 1 half-month | CG-3 completion: a pull request ready for test | Executed tests, coverage and quality gate report, release notes and handover package, with context refreshed after the run
+5 | CG-5 | Domain Adoption Engine | 2027-02-01 00:00:00 | 1 half-month | CG-4 completion plus the all-group demonstration | Three to five live work items completed by the domain under human approval, with baseline versus pilot measurement
+6 | CG-6 | Trust and Assurance Engine | 2027-03-01 00:00:00 | 2 half-months | CG-5 completion: benefit evidence on real work | Recoverable workflows and operational runbook; governed multi-agent approval with budget controls; security, privacy and audit clearance
+7 | CG-7 | Scale and Growth Engine | 2027-03-16 00:00:00 | 1 half-month | CG-6 completion: production clearance | Second domain operating on a reusable onboarding package; benefit position across both domains; autonomy proposal and funded next-wave backlog
+
+----- Sheet: Gates (10x5) -----
+Gates and the groups they release |  |  |  | 
+Gate | Half-month | Groups complete by the gate | Group released | Decision needed
+Gate A: foundation ready | 2026-11-16 00:00:00 | System Behavioral Knowledge Engine | Intent Resolution Engine | Freeze the context schema and accept context packages
+Gate A1: requirements and plan | 2026-12-16 00:00:00 | Intent Resolution Engine | Code Synthesis Engine | Approve CKB, acceptance criteria and sprint plan
+Gate A2: coding ready | 2027-01-01 00:00:00 | Code Synthesis Engine | Verification and Quality Engine | Approve reviewed pull request for testing
+All-group demonstration | 2027-01-16 00:00:00 | System Behavioral Knowledge, Intent Resolution, Code Synthesis and Verification and Quality engines | Domain Adoption Engine | Accept tested pipeline depth for the pilot and nominate live items
+Gate B: pilot exit | 2027-02-01 00:00:00 | Domain Adoption Engine | Trust and Assurance Engine | Approve trust investment against measured benefit
+ | 2027-03-01 00:00:00 | Trust and Assurance Engine | Scale and Growth Engine | Clear production use on repositories
+Gate C: programme review | 2027-03-16 00:00:00 | Scale and Growth Engine | Next wave | Fund the next wave against measured benefit
+
+----- Sheet: Resource levels (35x15) -----
+Allocated effort by role (FTE-equivalent per half-month) |  |  |  |  |  |  |  |  |  |  |  |  |  | 
+0.5 means half a person's time across that half-month. Edit any cell; totals recalculate. |  |  |  |  |  |  |  |  |  |  |  |  |  | 
+Role | 2026-11-01 00:00:00 | 2026-11-16 00:00:00 | 2026-12-01 00:00:00 | 2026-12-16 00:00:00 | 2027-01-01 00:00:00 | 2027-01-16 00:00:00 | 2027-02-01 00:00:00 | 2027-02-16 00:00:00 | 2027-03-01 00:00:00 | 2027-03-16 00:00:00 | Peak FTE | Person-half-months |  | 
+Product owner | 0.25 | 0.5 | 0.25 | 0.25 | 0.5 | 0.25 | 0.25 | 0.25 | 0.25 | 0.25 | 0.5 | 3 |  | 
+Delivery manager / scrum master | 0.5 | 1 | 0.5 | 0.5 | 1 | 0.5 | 0.5 | 0.5 | 0.5 | 0.5 | 1 | 6 |  | 
+Solution architect | 0.5 | 1 | 0.5 | 0.5 | 1 | 0.5 | 0.5 | 0.5 | 0.5 | 0.25 | 1 | 5.75 |  | 
+Knowledge graph / data engineer | 0.25 | 0.75 | 0.5 | 0.25 | 0.5 | 0.25 | 0.25 | 0.25 | 0.25 | 0 | 0.75 | 3.25 |  | 
+Agent engineer A | 0.25 | 0.75 | 0.5 | 0.5 | 1 | 0.5 | 0.5 | 0.5 | 0.5 | 0.25 | 1 | 5.25 |  | 
+Agent engineer B | 0 | 0.5 | 0.5 | 0.5 | 1 | 0.5 | 0.5 | 0.25 | 0.5 | 0.5 | 1 | 4.75 |  | 
+QA engineer | 0 | 0 | 0.25 | 0.25 | 1 | 0.5 | 0.25 | 0.25 | 0.5 | 0.25 | 1 | 3.25 |  | 
+Domain expert / SME | 0.25 | 0.5 | 0.25 | 0.25 | 0.75 | 0.5 | 0.5 | 0.25 | 0.5 | 0.25 | 0.75 | 4 |  | 
+Security and governance | 0.75 | 1.25 | 0.25 | 0.5 | 0.25 | 0 | 0.5 | 0.5 | 0 | 0 | 1.25 | 4 |  | 
+Total allocated per half-month | 2.75 | 6.25 | 3.5 | 3.5 | 7 | 3.5 | 3.75 | 3.25 | 3.5 | 2.25 | 7 | 39.25 |  | 
+Notes |  |  |  |  |  |  |  |  |  |  |  |  |  | 
+1. Effort preserved: original M1b + M2a combine into Nov H2; original M3b + M4a combine into Jan H1. Other halves shift in sequence. |  |  |  |  |  |  |  |  |  |  |  |  |  | 
+2. Revised peak: 7.00 FTE-equivalent in Jan H1 (6.25 in Nov H2). With six to eight people, capacity and concurrent role coverage need confirmation. |  |  |  |  |  |  |  |  |  |  |  |  |  | 
+3. Two half-months make one month of one person's full time. |  |  |  |  |  |  |  |  |  |  |  |  |  | 
+4. Indicative planning only. Original baseline below; revised allocations and totals are linked formulas. Total effort remains 39.25 person-half-months. |  |  |  |  |  |  |  |  |  |  |  |  |  | 
+Original allocation baseline — retained for effort-preserving compression |  |  |  |  |  |  |  |  |  |  |  |  |  | 
+Role | Original M1a | Original M1b | Original M2a | Original M2b | Original M3a | Original M3b | Original M4a | Original M4b | Original M5a | Original M5b | Original M6a | Original M6b |  | 
+Product owner | 0.25 | 0.25 | 0.25 | 0.25 | 0.25 | 0.25 | 0.25 | 0.25 | 0.25 | 0.25 | 0.25 | 0.25 |  | 
+Delivery manager / scrum master | 0.5 | 0.5 | 0.5 | 0.5 | 0.5 | 0.5 | 0.5 | 0.5 | 0.5 | 0.5 | 0.5 | 0.5 |  | 
+Solution architect | 0.5 | 0.5 | 0.5 | 0.5 | 0.5 | 0.5 | 0.5 | 0.5 | 0.5 | 0.5 | 0.5 | 0.25 |  | 
+Knowledge graph / data engineer | 0.25 | 0.25 | 0.5 | 0.5 | 0.25 | 0.25 | 0.25 | 0.25 | 0.25 | 0.25 | 0.25 | 0 |  | 
+Agent engineer A | 0.25 | 0.25 | 0.5 | 0.5 | 0.5 | 0.5 | 0.5 | 0.5 | 0.5 | 0.5 | 0.5 | 0.25 |  | 
+Agent engineer B | 0 | 0.25 | 0.25 | 0.5 | 0.5 | 0.5 | 0.5 | 0.5 | 0.5 | 0.25 | 0.5 | 0.5 |  | 
+QA engineer | 0 | 0 | 0 | 0.25 | 0.25 | 0.5 | 0.5 | 0.5 | 0.25 | 0.25 | 0.5 | 0.25 |  | 
+Domain expert / SME | 0.25 | 0.25 | 0.25 | 0.25 | 0.25 | 0.25 | 0.5 | 0.5 | 0.5 | 0.25 | 0.5 | 0.25 |  | 
+Security and governance | 0.75 | 0.75 | 0.5 | 0.25 | 0.5 | 0.25 | 0 | 0 | 0.5 | 0.5 | 0 | 0 |  | 
+
+----- Sheet: Scope and assumptions (14x2) -----
+Scope, exclusions and assumptions | 
+Category | Item
+Grouping | Seven agent groups, each an engine: System Behavioral Knowledge, Intent Resolution, Code Synthesis, Verification and Quality, Domain Adoption, Trust and Assurance, and Scale and Growth. Each has a single completion half-month and an indented workstream breakdown
+Cadence | Five-month plan: Nov 2026–Mar 2027, in half-months (H1 = 1–15; H2 = 16–month-end). CG1 completes in Nov 2026 H2; CG2–CG4 run together across Dec 2026–Jan 2027.
+Gate | Human approval at every agent output: the agent proposes, a person approves
+Team | Roughly six to eight people. Baseline effort is preserved by consolidating half-months; revised peak allocation is 7.00 FTE-equivalent. Capacity requires confirmation; former headroom is reduced.
+Excluded | Enterprise integrations such as APEX, Jira, Azure DevOps and additional retrieval sources
+Excluded | Autonomy beyond agent proposes, human approves; an autonomy proposal is produced, not implemented
+Excluded | A third and further application domain beyond scale preparation
+Assumption | Tool access and security approvals assumed granted before Nov 2026 H1; context schema frozen at Gate A in Nov H2. Existing CG1 work is assumed underway, not restarted on the date of this revision.
+Risk | CG2 completion in Dec 2026 H2 depends on CG1 context depth. CG2/CG3, CG3/CG4 and later handoffs share half-months; successor work starts only after the predecessor is approved within that half-month.
+Risk | Gate C evidence depends on security clearance within Mar 2027 H1. Compressed effort requires up to 7.00 FTE-equivalent; staffing figures are indicative, not commitments.
+Assumption | CG2 shortened from three to two half-months; CG1 from three to two. CG3–CG7 retain their original half-month durations; CG4 starts after CG3 approval in Jan H1.

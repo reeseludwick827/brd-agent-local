@@ -1,0 +1,148 @@
+BRD AGENT — DEMO PREP READING LIST
+===================================
+Balanced blend: narrative + technical. Ordered. Do passes in sequence.
+Marks: [READ] = full attention. [SKIM] = purpose/shape only.
+
+
+PASS 1 — ORIENT YOURSELF (start here, ~30 min total)
+-----------------------------------------------------
+
+1. [READ] brd-agent-local/demo_prep.md
+   What: Your own handoff doc from the build session.
+   Why: It's the single best anchor — tells you exactly what was built,
+        what was intentionally left out, the file tree, and current state.
+        Everything else makes more sense after this.
+
+2. [READ] EA-Repo/SDLC_Folder/BRD_Agent_In_Action.pptx.extracted.txt
+   What: The narrative/pitch deck for the BRD agent.
+   Why: This is the story framing — the "why does this matter" version.
+        Gives you the demo talking points and the language stakeholders
+        have already heard.
+
+3. [READ] EA-Repo/BUILD_GUIDE_brd_agent.md
+   What: Execution guide + standing rules for operating the agent.
+   Why: Short and operational. Tells you how to actually drive the thing
+        during the demo (commands, modes, conventions).
+
+
+PASS 2 — THE "WHY" AND THE ARCHITECTURE
+----------------------------------------
+
+4. [READ] EA-Repo/SDLC_Folder/SDLC_Agent_POC_arch 1.md
+   What: Overall POC architecture doc.
+   Why: Explains run modes, config semantics, and where Stage 1 (what you
+        built) sits inside the larger multi-stage SDLC agent vision. This
+        is where "Stage 1 of N" becomes concrete.
+
+5. [SKIM] EA-Repo/SDLC_Folder/Agent Harness/sdlc-agent-harness_GA.pptx.extracted.txt
+   What: Big-picture deck for the broader SDLC agent harness.
+   Why: Gives you the "where is this going" framing. Skim slide titles
+        and key bullets — don't drown in deck prose.
+
+6. [SKIM] EA-Repo/SDLC_Folder/Agent Harness/BRD_Agentic_Framework_Architecture.docx.extracted.txt
+   What: Framework-level architecture doc for the BRD agent.
+   Why: Lighter than the stage specs. Gives you vocabulary and the
+        conceptual framing that the stage docs assume you already know.
+
+
+PASS 3 — STAGE SPECS (WHAT'S ACTUALLY IMPLEMENTED)
+---------------------------------------------------
+
+7. [READ] EA-Repo/SDLC_Folder/SDLC_Agent_Stage0_Setup.md
+   What: Stage 0 — utilities, main.py, brd_template.json spec.
+   Why: Sections 3–10 were copied verbatim into your codebase. Reading
+        this is reading your own foundation.
+
+8. [READ] EA-Repo/SDLC_Folder/SDLC_Agent_Stage1_Requirements.md
+   What: Stage 1 — the Orchestrator + four agents (Intake, Context,
+         Clarification, BRD).
+   Why: THE most important spec for the demo. Sections 2–6 became your
+        agents/ directory verbatim. If you only deeply read one spec,
+        make it this one.
+
+9. [SKIM] EA-Repo/SDLC_Folder/requirement-brainstorming-SPECIFICATION (1).md
+   What: Spec for the requirement-gathering flow.
+   Why: Shows the intended UX/flow of requirement elicitation. Useful
+        context for the Clarification agent in particular.
+
+10. [SKIM] EA-Repo/SDLC_Folder/requirement-breakdown-SPECIFICATION (1).md
+    What: Spec for how a BRD decomposes downstream into stories/tasks.
+    Why: Lets you answer "what happens AFTER the BRD is signed off?"
+         without committing to details.
+
+11. [SKIM] EA-Repo/SDLC_Folder/SDLC_Agent_Stage2_Planning.md
+    What: Stage 2 — planning agent spec.
+    Why: Not built yet, but you want a one-liner on what comes next.
+         Audience will ask.
+
+12. [SKIM] EA-Repo/SDLC_Folder/SDLC_Agent_Stage3_Development.md
+    What: Stage 3 — development agent spec.
+    Why: Same reason as Stage 2 — be ready to describe the roadmap in
+         one sentence.
+
+13. [SKIM] EA-Repo/SDLC_Folder/SDLC_Agent_Stage4_SanityRelease.md
+    What: Stage 4 — sanity check + release agent spec.
+    Why: Closes out the "what's the full picture" question. One-liner
+         is enough.
+
+
+PASS 4 — THE CODE ITSELF (optional, if time permits)
+-----------------------------------------------------
+Read in pipeline order. Each file is short.
+
+14. brd-agent-local/agents/orchestrator.py
+    What: The pipeline sequencer + HITL (human-in-the-loop) gates.
+    Why: The control flow. Understanding this = understanding how the
+         four agents actually chain together.
+
+15. brd-agent-local/agents/intake_agent.py
+    What: Input normalization (text/md/xlsx/docx) + LLM normalize pass.
+    Why: First stage. Reading it first matches the demo's execution order.
+
+16. brd-agent-local/agents/context_agent.py
+    What: KB search + context_summary.json + SVG context graph.
+    Why: The "we looked at your knowledge base" step. The SVG is a
+         visual demo moment.
+
+17. brd-agent-local/agents/clarification_agent.py
+    What: Interactive Q&A + locked_scope + assumption_registry.
+    Why: The HITL moment of the demo — where the agent actually talks
+         back to you.
+
+18. brd-agent-local/agents/brd_agent.py
+    What: 14-section BRD generation + validate + sign-off gate.
+    Why: The payoff. This produces the artifact everyone came to see.
+
+19. brd-agent-local/config.yaml + brd-agent-local/config/brd_template.json
+    What: Config (pre-filled for DemoEpic/FirstFeature) + BRD template
+          structure.
+    Why: Glance only. Shows what the BRD output literally looks like
+          as a shape.
+
+
+SKIP FOR THIS DEMO (but know they exist)
+-----------------------------------------
+- EA-Repo/SDLC_Folder/round_2_files/
+  v6.2 forward-looking: LangGraph, ChromaDB, hypergraph, two arXiv PDFs.
+  NOT what you're demoing. One-liner: "that's the next-gen product,
+  different scope."
+
+- EA-Repo/SDLC_Folder/forward-engineering-SPECIFICATION 2.md
+  Downstream of what you're demoing.
+
+- brd-agent-local/KB/DemoEpic/FirstFeature/
+  Just the demo's input corpus. Open it live during the demo rather
+  than pre-reading.
+
+- Other Agent Harness/*.docx/pptx extracts
+  Delivery schedules, leadership approval decks. Org-political, not
+  technical. Skip unless an exec will be in the room.
+
+
+PACING RECOMMENDATION
+----------------------
+Pass 1 is ~30 min and gets you 70% of the way there. If the API comes
+back after that, you're fine.
+Pass 2–3 is the "learning" part — do it if you have the time.
+Pass 4 is only if you want to sound fluent reading your own code
+during Q&A.

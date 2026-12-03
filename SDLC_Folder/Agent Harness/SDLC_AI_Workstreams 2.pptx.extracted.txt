@@ -1,0 +1,41 @@
+=== PPTX: SDLC_AI_Workstreams 2.pptx ===
+Slides: 1
+
+
+----- Slide 1 -----
+AI-Powered
+SDLC
+Transformation
+Value Enterprise · TotalWireless NSA StraightTalk
+STATUS KEY
+✅  Running / POC Built
+🔄  POC In Progress
+🗓  Planned
+Cognizant · Agentic Intelligence Platform
+BRD Agent
+5 services done · 13 in queue · All complete by mid-June
+✅  POC Running
+Knowledge Layer
+KB Store + RAG · Artifacts searchable, surfaced on Confluence
+🔄  POC In Progress
+TestCover Agent
+Coverage gaps · Flakiness · Playwright stubs · Complete mid-June
+🔄  POC Started
+Test Migration
+Selenium → Playwright · Engineers onboarding · June – mid-July
+🗓  June – July
+Defect Ticket Agent
+Auto-completes tickets · Maps defect logs to BRD rules + test cases
+🔄  POC end of May
+TIMELINE
+May ◀
+June
+July
+BRD Agent
+Knowledge Layer
+TestCover
+Migration
+Defect Ticket Agent
+On the Roadmap:
+- DB Reconciliation Agent  (Oracle → Cassandra · Requirements stage)
+- NSA Dev Agent  (PO spec → BRD → code → review · New feature pipeline)

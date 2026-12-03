@@ -1,0 +1,96 @@
+=== PPTX: sdlc-agent-harness_GA.pptx ===
+Slides: 5
+
+
+----- Slide 1 -----
+The agent harness for the SDLC factory
+The same agents, organized three ways. The harness picks the mode for each task, and the colors show which SDLC phase each agent belongs to.
+[IMAGE embedded: Image 0]
+Swarm
+Many copies of one agent split a big job and run at the same time.
+Best for: scanning every legacy module, generating code per module, running test suites.
+[IMAGE embedded: Image 1]
+Council
+Agents with different expertise review the same work, debate it and return one verdict.
+Best for: challenging the BRD, design reviews, release go or no-go.
+[IMAGE embedded: Image 2]
+Role-based
+A router sends each task to the agent whose role fits it best.
+Best for: everyday flow across all seven phases, with Critic and Verifier gates.
+Colored by SDLC phase
+Discover
+Requirements
+Design
+Build
+Test
+Deploy
+Operate
+
+----- Slide 2 -----
+Swarm: many SDLC agents on one big job
+A Coordinator splits the work and fans it out to copies of the same agent. The biggest swarms form in Discover, Build and Test; other phases scale up only when needed.
+[IMAGE embedded: Image 0]
+Discover
+Requirements
+Design
+Build
+Test
+Deploy
+Operate
+The ×N counts are illustrative copies per agent.
+How a swarm runs
+Split. The Coordinator cuts the job into independent slices, such as one per module.
+Fan out. One agent copy takes each slice, inside a concurrency and cost cap.
+Collect. Results come back with a confidence score.
+Merge. A Researcher or Planner role combines results and removes duplicates.
+Where swarms form
+Discover: scanners and extractors read every module at once.
+Build: generators and test writers work module by module.
+Test: runners execute suites in parallel.
+
+----- Slide 3 -----
+Council: SDLC agents that review and decide together
+Each member reviews the same evidence from its own expertise, then the members challenge each other. Here, a release go or no-go council is mid-debate.
+[IMAGE embedded: Image 0]
+Discover
+Requirements
+Design
+Build
+Test
+Deploy
+Operate
+Proposed rule: an open security or compliance objection blocks release until it is resolved or a person overrides it. In the diagram, ! marks a concern and a tick marks an approval.
+How a council decides
+Brief. The Moderator gives every member the same evidence: BRD, design and test results.
+Review. Each member reviews alone, from its own expertise.
+Debate. Members challenge each other’s findings.
+Verdict. The Moderator reports approve, change or block, with reasons.
+Where councils sit
+Requirements: challenge the BRD.
+Design: review the architecture.
+Deploy: release go or no-go.
+
+----- Slide 4 -----
+Role-based: the right SDLC agent for each task
+The Router reads every task and assigns it to the agent whose role fits. Each role has its own tools and permissions, and this is the default mode in every phase.
+[IMAGE embedded: Image 0]
+Discover
+Requirements
+Design
+Build
+Test
+Deploy
+Operate
+Tasks shown are examples from one legacy billing modernization.
+How allocation works
+Read. The Router reads each incoming task.
+Score. It scores roles on skill match, current load and cost.
+Assign. The chosen agent gets only the tools and permissions its role needs.
+Gate. Critic and Verifier check the output before it moves to the next phase.
+If no role fits
+The Planner splits the task into smaller ones, or spawns a agent or asks the human expert.
+
+----- Slide 5 -----
+The agent harness: the whole system at work
+Give it a goal. It plans, brings in only the agents it needs, checks every result and asks a person only where it matters.
+[IMAGE embedded: Image 0]
